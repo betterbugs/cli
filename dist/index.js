@@ -5,8 +5,9 @@ import {
   __commonJS,
   __export,
   __require,
-  __toESM
-} from "./chunk-R5BYYIQ5.js";
+  __toESM,
+  require_undici
+} from "./chunk-DHQNUS7T.js";
 
 // node_modules/commander/lib/error.js
 var require_error = __commonJS({
@@ -3415,7 +3416,10 @@ var EXIT = {
   validation: 9,
   partial: 10,
   not_ready: 11,
+  browser_lost: 12,
   missing_dependency: 13,
+  command_failed: 14,
+  recording_failed: 15,
   /** A prompt was answered with Ctrl-C / Ctrl-D (128 + SIGINT, the shell convention). */
   cancelled: 130
 };
@@ -3462,7 +3466,7 @@ function toCliError(err) {
 }
 
 // src/version.ts
-var VERSION = true ? "0.1.3" : "0.0.0-dev";
+var VERSION = true ? "0.1.5" : "0.0.0-dev";
 var OUTPUT_API_VERSION = "v1";
 
 // src/output/render.ts
@@ -3555,6 +3559,11 @@ var ENV_VARS = [
     description: "Caller identity tag (e.g. claude-code), sent in the User-Agent"
   },
   { name: "BETTERBUGS_OUTPUT", description: "Force output: json or human" },
+  { name: "BETTERBUGS_CHROME_PATH", description: "Chrome/Chromium binary for `record start --launch`" },
+  {
+    name: "BETTERBUGS_FFMPEG_PATH",
+    description: "ffmpeg binary for `record` videos (replaces the PATH and install-folder search)"
+  },
   {
     name: "BETTERBUGS_CREDENTIAL_STORE",
     description: "file or keychain: where logins are kept (overrides config)"
@@ -3601,16 +3610,16 @@ async function readAll(stream) {
 function openInBrowser(url2) {
   if (!/^https?:\/\//i.test(url2)) return Promise.resolve(false);
   const [cmd, args] = process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url2]] : process.platform === "darwin" ? ["open", [url2]] : ["xdg-open", [url2]];
-  return new Promise((resolve10) => {
+  return new Promise((resolve12) => {
     try {
       const child = spawn(cmd, args, { stdio: "ignore", detached: true, windowsHide: true });
-      child.once("error", () => resolve10(false));
+      child.once("error", () => resolve12(false));
       child.once("spawn", () => {
         child.unref();
-        resolve10(true);
+        resolve12(true);
       });
     } catch {
-      resolve10(false);
+      resolve12(false);
     }
   });
 }
@@ -3621,7 +3630,7 @@ var CancelledError = class extends CliError {
   }
 };
 function ask(question, secret) {
-  return new Promise((resolve10, reject) => {
+  return new Promise((resolve12, reject) => {
     const output2 = secret ? new Writable({ write: (_chunk, _enc, done) => done() }) : process.stderr;
     if (secret) process.stderr.write(question);
     const rl = createInterface({ input: process.stdin, output: output2, terminal: secret ? true : void 0 });
@@ -3636,7 +3645,7 @@ function ask(question, secret) {
       answered = true;
       rl.close();
       if (secret) process.stderr.write("\n");
-      resolve10(answer);
+      resolve12(answer);
     });
   });
 }
@@ -3679,7 +3688,7 @@ function processIO() {
     env: process.env,
     cwd: process.cwd(),
     openUrl: openInBrowser,
-    sleep: (ms2) => new Promise((resolve10) => setTimeout(resolve10, ms2))
+    sleep: (ms2) => new Promise((resolve12) => setTimeout(resolve12, ms2))
   };
 }
 
@@ -6042,9 +6051,9 @@ function nullish(input2) {
   return input2 === null || input2 === void 0;
 }
 function cleanRegex(source2) {
-  const start = source2.startsWith("^") ? 1 : 0;
+  const start2 = source2.startsWith("^") ? 1 : 0;
   const end = source2.endsWith("$") ? source2.length - 1 : source2.length;
-  return source2.slice(start, end);
+  return source2.slice(start2, end);
 }
 function floatSafeRemainder(val, step) {
   const ratio = val / step;
@@ -6515,9 +6524,9 @@ function sizeCaps(defChecks) {
   }
   return caps;
 }
-function attachSchema(issues, start, inst) {
+function attachSchema(issues, start2, inst) {
   var _a3;
-  for (let i = start; i < issues.length; i++) {
+  for (let i = start2; i < issues.length; i++) {
     (_a3 = issues[i]).schema ?? (_a3.schema = inst);
   }
 }
@@ -7342,8 +7351,8 @@ function emoji() {
 }
 var ipv4 = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
 var ipv6 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/;
-var mac = (delimiter) => {
-  const escapedDelim = escapeRegex(delimiter ?? ":");
+var mac = (delimiter2) => {
+  const escapedDelim = escapeRegex(delimiter2 ?? ":");
   return new RegExp(`^(?:[0-9A-F]{2}${escapedDelim}){5}[0-9A-F]{2}$|^(?:[0-9a-f]{2}${escapedDelim}){5}[0-9a-f]{2}$`);
 };
 var cidrv4 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
@@ -8702,10 +8711,10 @@ function capSize(inst, size) {
     if (n > cap2 && !ctx?.skipChecks && ctx?.direction !== "backward") {
       for (const [max, ch] of sizeCaps(inst._zod.def.checks)) {
         if (n > max && ch._zod.def.when(payload)) {
-          const start = payload.issues.length;
+          const start2 = payload.issues.length;
           ch._zod.check(payload);
-          payload.issues[start].continue = false;
-          attachSchema(payload.issues, start, inst);
+          payload.issues[start2].continue = false;
+          attachSchema(payload.issues, start2, inst);
           return payload;
         }
       }
@@ -10399,7 +10408,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve10) {
+function isRecursive(inst, stack, resolve12) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -10409,7 +10418,7 @@ function isRecursive(inst, stack, resolve10) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve10);
+      const answer = isRecursive(child, stack, resolve12);
       if (answer > result)
         result = answer;
     }
@@ -10420,7 +10429,7 @@ function isRecursive(inst, stack, resolve10) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve10) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve12) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -10484,7 +10493,7 @@ function isRecursive(inst, stack, resolve10) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner2 = def._cachedInner ?? (resolve10 ? inst._zod.innerType : void 0);
+      const inner2 = def._cachedInner ?? (resolve12 ? inst._zod.innerType : void 0);
       merge2(inner2 ? isRecursive(inner2, stack, false) : ASSUMED);
       break;
     }
@@ -21537,8 +21546,8 @@ var contributors = {
 function aggregateChecks(schema) {
   const agg = {};
   const def = schema._zod.def;
-  const list4 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
-  for (const ch of list4)
+  const list5 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
+  for (const ch of list5)
     contributors[ch._zod.def.check]?.(agg, ch._zod.def);
   const bag = schema._zod.bag;
   if (bag.minimum !== void 0)
@@ -24835,7 +24844,7 @@ function visit(schema, fnOrHandlers) {
     return h ? h(node2, rewritten) : node2;
   };
   const cache = /* @__PURE__ */ new Map();
-  function run2(s) {
+  function run3(s) {
     const cached2 = cache.get(s);
     if (cached2 === RESOLVING) {
       return new $ZodLazy({
@@ -24861,21 +24870,21 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newShape = {};
         for (const k of keys) {
-          const mapped = run2(oldShape[k]);
+          const mapped = run3(oldShape[k]);
           if (mapped !== oldShape[k])
             changed = true;
           newShape[k] = mapped;
         }
         let newCatchall = def.catchall;
         if (def.catchall) {
-          newCatchall = run2(def.catchall);
+          newCatchall = run3(def.catchall);
           if (newCatchall !== def.catchall)
             changed = true;
         }
         return changed ? clone(s, { ...def, shape: newShape, catchall: newCatchall }) : s;
       }
       case "array": {
-        const mapped = run2(def.element);
+        const mapped = run3(def.element);
         return mapped === def.element ? s : clone(s, { ...def, element: mapped });
       }
       case "tuple": {
@@ -24883,14 +24892,14 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newItems = [];
         for (const item of oldItems) {
-          const mapped = run2(item);
+          const mapped = run3(item);
           if (mapped !== item)
             changed = true;
           newItems.push(mapped);
         }
         let newRest = def.rest;
         if (def.rest) {
-          newRest = run2(def.rest);
+          newRest = run3(def.rest);
           if (newRest !== def.rest)
             changed = true;
         }
@@ -24898,12 +24907,12 @@ function visit(schema, fnOrHandlers) {
       }
       case "record":
       case "map": {
-        const newKey = run2(def.keyType);
-        const newVal = run2(def.valueType);
+        const newKey = run3(def.keyType);
+        const newVal = run3(def.valueType);
         return newKey === def.keyType && newVal === def.valueType ? s : clone(s, { ...def, keyType: newKey, valueType: newVal });
       }
       case "set": {
-        const newVal = run2(def.valueType);
+        const newVal = run3(def.valueType);
         return newVal === def.valueType ? s : clone(s, { ...def, valueType: newVal });
       }
       case "union": {
@@ -24911,7 +24920,7 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newOptions = [];
         for (const opt of oldOptions) {
-          const mapped = run2(opt);
+          const mapped = run3(opt);
           if (mapped !== opt)
             changed = true;
           newOptions.push(mapped);
@@ -24919,8 +24928,8 @@ function visit(schema, fnOrHandlers) {
         return changed ? clone(s, { ...def, options: newOptions }) : s;
       }
       case "intersection": {
-        const newLeft = run2(def.left);
-        const newRight = run2(def.right);
+        const newLeft = run3(def.left);
+        const newRight = run3(def.right);
         return newLeft === def.left && newRight === def.right ? s : clone(s, { ...def, left: newLeft, right: newRight });
       }
       case "optional":
@@ -24932,23 +24941,23 @@ function visit(schema, fnOrHandlers) {
       case "nonoptional":
       case "promise":
       case "success": {
-        const newInner = run2(def.innerType);
+        const newInner = run3(def.innerType);
         return newInner === def.innerType ? s : clone(s, { ...def, innerType: newInner });
       }
       case "pipe": {
-        const newIn = run2(def.in);
-        const newOut = run2(def.out);
+        const newIn = run3(def.in);
+        const newOut = run3(def.out);
         return newIn === def.in && newOut === def.out ? s : clone(s, { ...def, in: newIn, out: newOut });
       }
       case "function": {
-        const newInput = run2(def.input);
-        const newOutput = run2(def.output);
+        const newInput = run3(def.input);
+        const newOutput = run3(def.output);
         return newInput === def.input && newOutput === def.output ? s : clone(s, { ...def, input: newInput, output: newOutput });
       }
       case "lazy": {
         const original = def.getter;
         const { _cachedInner, ...rest } = def;
-        return clone(s, { ...rest, getter: () => run2(original()) });
+        return clone(s, { ...rest, getter: () => run3(original()) });
       }
       // A leaf by choice: `parts` are regex fragments, not data positions.
       case "template_literal":
@@ -24979,7 +24988,7 @@ function visit(schema, fnOrHandlers) {
       }
     }
   }
-  return run2(schema);
+  return run3(schema);
 }
 
 // node_modules/zod/v4/classic/deep-partial.js
@@ -25058,14 +25067,14 @@ import { randomBytes } from "crypto";
 var IS_WINDOWS = process.platform === "win32";
 var sidPromise;
 function currentUserSid() {
-  sidPromise ??= new Promise((resolve10) => {
+  sidPromise ??= new Promise((resolve12) => {
     execFile(
       "whoami",
       ["/user", "/fo", "csv", "/nh"],
       { windowsHide: true, timeout: 5e3 },
       (err, stdout) => {
         const sid = err ? void 0 : /"(S-1-[\d-]+)"/.exec(String(stdout))?.[1];
-        resolve10(sid);
+        resolve12(sid);
       }
     );
   });
@@ -25084,12 +25093,12 @@ async function restrictToCurrentUser(path2) {
     }
   }
   if (!who) return false;
-  return new Promise((resolve10) => {
+  return new Promise((resolve12) => {
     execFile(
       "icacls",
       [path2, "/inheritance:r", "/grant:r", `${who}:F`],
       { windowsHide: true, timeout: 5e3 },
-      (err) => resolve10(!err)
+      (err) => resolve12(!err)
     );
   });
 }
@@ -25126,7 +25135,7 @@ async function readJsonFile(path2) {
     });
   }
 }
-var sleep = (ms2) => new Promise((resolve10) => setTimeout(resolve10, ms2));
+var sleep = (ms2) => new Promise((resolve12) => setTimeout(resolve12, ms2));
 async function renameWithRetry(from, to) {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -25498,7 +25507,7 @@ function secretService(exec) {
 }
 function windowsDpapi(exec) {
   const label = "Windows DPAPI";
-  const run2 = async (expr, b64, what) => {
+  const run3 = async (expr, b64, what) => {
     const script = [
       '$ErrorActionPreference = "Stop"',
       "Add-Type -AssemblyName System.Security",
@@ -25515,11 +25524,11 @@ function windowsDpapi(exec) {
     kind: "dpapi",
     label,
     async set(_account, secret) {
-      return run2("Protect", encode3(secret), "encrypt with");
+      return run3("Protect", encode3(secret), "encrypt with");
     },
     async get(_account, blob) {
       if (!blob || !/^[A-Za-z0-9+/=]+$/.test(blob)) return void 0;
-      return decode3(await run2("Unprotect", blob, "decrypt with"));
+      return decode3(await run3("Unprotect", blob, "decrypt with"));
     },
     async delete() {
     }
@@ -25806,10 +25815,10 @@ function authorizeUrl(appUrl, params) {
 }
 async function preflight(fetchImpl, url2, timeoutMs = 1e4) {
   const origin = new URL(url2).origin;
-  let status2;
+  let status3;
   try {
     const res2 = await fetchImpl(url2, { redirect: "manual", signal: AbortSignal.timeout(timeoutMs) });
-    status2 = res2.status;
+    status3 = res2.status;
     await res2.body?.cancel().catch(() => void 0);
   } catch (err) {
     throw new CliError(
@@ -25820,7 +25829,7 @@ async function preflight(fetchImpl, url2, timeoutMs = 1e4) {
       }
     );
   }
-  if (status2 === 404 || status2 === 410) {
+  if (status3 === 404 || status3 === 410) {
     throw new CliError("error", `The web app at ${origin} has no /cli/authorize page.`, {
       hint: "Check BETTERBUGS_APP_URL, or update the BetterBugs web app."
     });
@@ -25831,9 +25840,9 @@ var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;
 var HTML_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
 async function startLoopback(expectedState) {
   const server = createServer();
-  await new Promise((resolve10, reject) => {
+  await new Promise((resolve12, reject) => {
     server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => resolve10());
+    server.listen(0, "127.0.0.1", () => resolve12());
   });
   const port = server.address().port;
   const redirectUri = `http://127.0.0.1:${port}/callback`;
@@ -25857,7 +25866,7 @@ async function startLoopback(expectedState) {
     server.close();
     setTimeout(() => server.closeAllConnections?.(), 50).unref?.();
   };
-  const waitForCallback = (timeoutMs) => new Promise((resolve10, reject) => {
+  const waitForCallback = (timeoutMs) => new Promise((resolve12, reject) => {
     let done = false;
     timer = setTimeout(() => {
       done = true;
@@ -25898,7 +25907,7 @@ async function startLoopback(expectedState) {
         return;
       }
       pending = res2;
-      resolve10({
+      resolve12({
         code,
         state,
         finish: (ok, message) => {
@@ -26166,7 +26175,7 @@ var HttpClient = class {
     this.config = config2;
     this.fetchImpl = config2.fetchImpl ?? globalThis.fetch.bind(globalThis);
     this.logger = config2.logger ?? silentLogger;
-    this.sleep = config2.sleep ?? ((ms2) => new Promise((resolve10) => setTimeout(resolve10, ms2)));
+    this.sleep = config2.sleep ?? ((ms2) => new Promise((resolve12) => setTimeout(resolve12, ms2)));
   }
   fetchImpl;
   logger;
@@ -26410,20 +26419,20 @@ function messageOf(body) {
   return "";
 }
 function mapHttpError(response, body, requestId) {
-  const status2 = response.status;
+  const status3 = response.status;
   const message = messageOf(body);
   const b = body && typeof body === "object" ? body : {};
   const errorCode = typeof b.errorCode === "string" ? b.errorCode : void 0;
   const authCode = typeof b.code === "string" ? b.code : void 0;
-  const make = (code, text2, hint) => new CliError(code, text2, { hint, requestId, status: status2, details: body });
-  if (status2 === 401 && MEMBERSHIP_401.test(message)) {
+  const make = (code, text2, hint) => new CliError(code, text2, { hint, requestId, status: status3, details: body });
+  if (status3 === 401 && MEMBERSHIP_401.test(message)) {
     return make(
       "forbidden",
       "You are not a member of this workspace.",
       "Check --workspace / BETTERBUGS_WORKSPACE; `betterbugs list workspaces` shows yours."
     );
   }
-  if (status2 === 401) {
+  if (status3 === 401) {
     const expired = authCode === "TOKEN_EXPIRED";
     return make(
       "unauthenticated",
@@ -26431,14 +26440,14 @@ function mapHttpError(response, body, requestId) {
       "Run `betterbugs auth login` (or set a valid BETTERBUGS_TOKEN)."
     );
   }
-  if (authCode === "AI_TOKEN_LIMIT_EXCEEDED" || authCode === "AI_CREDIT_LIMIT_EXCEEDED" || authCode === "TRANSCRIPTION_LIMIT_REACHED" || status2 === 400 && /limit of AI credits/i.test(message)) {
+  if (authCode === "AI_TOKEN_LIMIT_EXCEEDED" || authCode === "AI_CREDIT_LIMIT_EXCEEDED" || authCode === "TRANSCRIPTION_LIMIT_REACHED" || status3 === 400 && /limit of AI credits/i.test(message)) {
     return make(
       "plan_limit",
       message || "The workspace has used its AI allowance.",
       "Wait for next month\u2019s allowance or upgrade the plan."
     );
   }
-  if (status2 === 403 && errorCode === "SCOPE_MISSING" || status2 === 400 && /does not have the required scope/i.test(message)) {
+  if (status3 === 403 && errorCode === "SCOPE_MISSING" || status3 === 400 && /does not have the required scope/i.test(message)) {
     const required2 = body?.requiredScope;
     const scope = typeof required2 === "string" ? required2 : /required scope:\s*([\w.]*\w)/i.exec(message)?.[1];
     return make(
@@ -26448,7 +26457,7 @@ function mapHttpError(response, body, requestId) {
       `Create a token that includes it (\`betterbugs create token --scopes ${scope ?? "<scope>"}\`), or use \`betterbugs auth login\`.`
     );
   }
-  if (status2 === 403) {
+  if (status3 === 403) {
     if (errorCode === "PLAN_NOT_INCLUDED") {
       return make(
         "plan_limit",
@@ -26462,37 +26471,37 @@ function mapHttpError(response, body, requestId) {
       "Check your role in the workspace, or the scopes granted at login (`betterbugs auth status`)."
     );
   }
-  if (status2 === 404) return make("not_found", message || "Not found.");
-  if (status2 === 410)
+  if (status3 === 404) return make("not_found", message || "Not found.");
+  if (status3 === 410)
     return make(
       "not_found",
       message || "This bug report is archived.",
       "Restore it from the web app trash, then retry."
     );
-  if (status2 === 423)
+  if (status3 === 423)
     return make(
       "plan_limit",
       message || "This bug report is locked.",
       "It is locked by a plan limit; see the workspace usage in the web app."
     );
-  if (status2 === 429) {
+  if (status3 === 429) {
     const wait = retryAfterMs(response.headers.get("retry-after"));
     return new CliError(
       "rate_limited",
       `Rate limited by the BetterBugs API${wait !== void 0 ? `; retry in ${Math.ceil(wait / 1e3)}s` : ""}.`,
-      { hint: "Wait and run the command again.", requestId, status: status2, details: { retryAfterMs: wait } }
+      { hint: "Wait and run the command again.", requestId, status: status3, details: { retryAfterMs: wait } }
     );
   }
-  if (status2 === 400 || status2 === 422)
+  if (status3 === 400 || status3 === 422)
     return make("validation", message || "The server rejected the request.");
-  if (status2 >= 500) {
+  if (status3 >= 500) {
     return make(
       "error",
-      `BetterBugs API error (${status2})${message ? `: ${message}` : ""}.`,
+      `BetterBugs API error (${status3})${message ? `: ${message}` : ""}.`,
       "Retry shortly; if it persists, report it with the request ID."
     );
   }
-  return make("error", `Unexpected response ${status2}${message ? `: ${message}` : ""}.`);
+  return make("error", `Unexpected response ${status3}${message ? `: ${message}` : ""}.`);
 }
 function scrubHeaderValues(message) {
   return message.replace(/"[^"]*"(\s+is an invalid header)/gi, '"[REDACTED]"$1').replace(/\b(Bearer|Basic)\s+[^\s"]+/gi, "$1 [REDACTED]");
@@ -26740,10 +26749,10 @@ var BetterBugsApi = class {
         workspaceId: ws,
         query: { label, take: 50, skip: page * 50 }
       });
-      const list4 = asList(res2);
-      const hit = list4.find(matches);
+      const list5 = asList(res2);
+      const hit = list5.find(matches);
       if (hit) return hit;
-      if (!res2?.hasMany || list4.length === 0) return void 0;
+      if (!res2?.hasMany || list5.length === 0) return void 0;
     }
     return void 0;
   }
@@ -26833,10 +26842,10 @@ var BetterBugsApi = class {
    * upload before storing anything, so sending it again can't store it twice.
    * A little jitter keeps parallel jobs from all coming back at once.
    */
-  async whenUploadSlotFree(upload) {
+  async whenUploadSlotFree(upload2) {
     for (let attempt = 1; ; attempt++) {
       try {
-        return await upload();
+        return await upload2();
       } catch (err) {
         if (!(err instanceof CliError) || err.code !== "rate_limited" || attempt >= UPLOAD_BUSY_ATTEMPTS) {
           throw err;
@@ -27085,12 +27094,12 @@ var BetterBugsApi = class {
         workspaceId: ws
       }
     );
-    const list4 = (v) => Array.isArray(v) ? v : [];
+    const list5 = (v) => Array.isArray(v) ? v : [];
     return {
       ...res2 && typeof res2 === "object" ? res2 : {},
-      links: list4(res2?.links),
-      resources: list4(res2?.resources),
-      verifications: list4(res2?.verifications)
+      links: list5(res2?.links),
+      resources: list5(res2?.resources),
+      verifications: list5(res2?.verifications)
     };
   }
   addLink(ws, project, bugId, targetBugId, type) {
@@ -27756,8 +27765,8 @@ async function revokeSavedSession(rt, profile, stored) {
     await logoutSession(http);
     return true;
   } catch (err) {
-    const status2 = err instanceof CliError ? err.status : void 0;
-    if (status2 === 400 || status2 === 401) return true;
+    const status3 = err instanceof CliError ? err.status : void 0;
+    if (status3 === 400 || status3 === 401) return true;
     rt.warn(
       `Could not end the session of profile "${profile}" on the server (${err instanceof Error ? err.message : String(err)}); the local login was removed.`
     );
@@ -27812,10 +27821,77 @@ function tokenLabel(type, name, level) {
   if (type === "service") return `, service token "${name ?? ""}"`;
   return "";
 }
+function cleanPastedToken(raw) {
+  let token2 = raw.replace(/\x1b\[20[01]~/g, "").trim();
+  const quoted = /^(["'`])([\s\S]*)\1$/.exec(token2);
+  if (quoted) token2 = quoted[2].trim();
+  return token2;
+}
+var TOKEN_HELP = "Create a personal access token in BetterBugs under Settings \u2192 Access tokens (or `betterbugs create token` from a logged-in CLI).";
+async function readLoginToken(rt) {
+  let token2;
+  if (rt.io.stdinIsTTY) {
+    if (!rt.io.promptSecret) {
+      throw usageError(
+        "--token reads the token from stdin.",
+        'Pipe it in: echo "$TOKEN" | betterbugs auth login --token'
+      );
+    }
+    rt.info(TOKEN_HELP);
+    token2 = cleanPastedToken(
+      await rt.io.promptSecret("Paste your BetterBugs token and press Enter (it is not shown): ")
+    );
+    if (!token2) {
+      throw usageError(
+        "No token was pasted.",
+        "Run `betterbugs auth login --token` again, paste the token, then press Enter."
+      );
+    }
+  } else {
+    token2 = cleanPastedToken(await rt.io.readStdin());
+    if (!token2) {
+      throw usageError(
+        "No token was received on stdin.",
+        'Pipe it in: echo "$TOKEN" | betterbugs auth login --token'
+      );
+    }
+  }
+  if (/[\s\x00-\x1f\x7f]/.test(token2)) {
+    throw usageError(
+      "That is not a valid token: it contains spaces, line breaks or control characters.",
+      "Copy the whole token (bb_pat_\u2026 or bb_svc_\u2026) and nothing else, then retry."
+    );
+  }
+  return token2;
+}
+async function keepExistingLogin(rt, settings, force) {
+  const existing = settings.storedProfile;
+  if (force || !existing || !hasLiveSession(existing)) return void 0;
+  const who = existing.userEmail ?? existing.userName ?? "unknown user";
+  const where = settings.profile === "default" ? "" : ` (profile ${settings.profile})`;
+  if (!rt.interactive) {
+    throw usageError(
+      `Already logged in as ${who}${where}.`,
+      "Pass --force to replace that login, or use --profile <name> for a second one."
+    );
+  }
+  rt.warn(`Already logged in as ${who}${where}.`);
+  const answer = (await rt.io.prompt("Replace that session with a new login? [y/N] ")).trim();
+  if (/^y(es)?$/i.test(answer)) return void 0;
+  return {
+    data: {
+      loggedIn: true,
+      replaced: false,
+      profile: settings.profile,
+      email: existing.userEmail ?? null
+    },
+    human: "Kept the existing login."
+  };
+}
 var login = defineCommand({
   path: ["auth", "login"],
-  summary: "Log in to BetterBugs in your browser",
-  description: 'Opens the BetterBugs web app; click "Activate" there and the CLI is logged in (a local callback on 127.0.0.1 receives the result, with PKCE). Set BETTERBUGS_NO_BROWSER=1 to only print the URL.\n--token reads a personal or service token from stdin; never pass a token as an argument.',
+  summary: "Log in to BetterBugs in your browser, or by pasting a personal access token (--token)",
+  description: 'Opens the BetterBugs web app; click "Activate" there and the CLI is logged in (a local callback on 127.0.0.1 receives the result, with PKCE). Set BETTERBUGS_NO_BROWSER=1 to only print the URL.\n--token logs in with a personal access token (bb_pat_\u2026) or service token (bb_svc_\u2026) instead: in a\nterminal it asks you to paste it (nothing is shown as you paste); otherwise it reads it from stdin.\nBetterBugs checks the token before it is saved. Never pass a token as an argument.',
   flags: [
     {
       flags: "-f, --force",
@@ -27829,7 +27905,7 @@ var login = defineCommand({
     },
     {
       flags: "--token",
-      description: "Read a token from stdin (for CI): echo $TOKEN | betterbugs auth login --token",
+      description: "Log in with a personal access or service token: paste it when asked, or pipe it (echo $TOKEN | betterbugs auth login --token)",
       type: "boolean"
     },
     {
@@ -27840,6 +27916,7 @@ var login = defineCommand({
   ],
   examples: [
     "betterbugs auth login",
+    "betterbugs auth login --token                       # then paste the token",
     "BETTERBUGS_NO_BROWSER=1 betterbugs auth login",
     'echo "$BB_TOKEN" | betterbugs auth login --token'
   ],
@@ -27850,20 +27927,17 @@ var login = defineCommand({
       rt.warn("BETTERBUGS_TOKEN is set and takes precedence over the login you are saving.");
     if (opts.token) {
       if (rt.io.stdinIsTTY) {
-        throw usageError(
-          "--token reads the token from stdin.",
-          'Pipe it in: echo "$TOKEN" | betterbugs auth login --token'
-        );
+        const kept2 = await keepExistingLogin(rt, settings, Boolean(opts.force));
+        if (kept2) return kept2;
       }
-      const token2 = (await rt.io.readStdin()).trim();
-      if (!token2 || /\s/.test(token2)) throw usageError("No valid token was received on stdin.");
+      const token2 = await readLoginToken(rt);
       let info2 = {};
       try {
         info2 = await identify(rt, token2);
       } catch (err) {
         if (err instanceof CliError && err.code === "unauthenticated") {
           throw new CliError("unauthenticated", "That token was rejected by BetterBugs.", {
-            hint: "Check the token and its expiry, then retry."
+            hint: `Check that you copied the whole token and that it has not expired or been revoked, then retry. ${TOKEN_HELP}`
           });
         }
         if (opts.verify !== false) {
@@ -27898,32 +27972,8 @@ var login = defineCommand({
         human: loggedInText(info2, settings.profile)
       };
     }
-    const existing = settings.storedProfile;
-    if (!opts.force && existing && hasLiveSession(existing)) {
-      const who = existing.userEmail ?? existing.userName ?? "unknown user";
-      const where = settings.profile === "default" ? "" : ` (profile ${settings.profile})`;
-      if (!rt.interactive) {
-        throw usageError(
-          `Already logged in as ${who}${where}.`,
-          "Pass --force to replace that login, or use --profile <name> for a second one."
-        );
-      }
-      rt.warn(`Already logged in as ${who}${where}.`);
-      {
-        const answer = (await rt.io.prompt("Replace that session with a new login? [y/N] ")).trim();
-        if (!/^y(es)?$/i.test(answer)) {
-          return {
-            data: {
-              loggedIn: true,
-              replaced: false,
-              profile: settings.profile,
-              email: existing.userEmail ?? null
-            },
-            human: "Kept the existing login."
-          };
-        }
-      }
-    }
+    const kept = await keepExistingLogin(rt, settings, Boolean(opts.force));
+    if (kept) return kept;
     const timeoutSeconds = opts.loginTimeout === void 0 ? 300 : Number(opts.loginTimeout);
     if (!Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0) {
       throw usageError("--login-timeout must be a positive number of seconds.");
@@ -27940,7 +27990,8 @@ var login = defineCommand({
         rt.info(
           `${noBrowser ? "Open this URL in a browser" : "Opening your browser"} to activate this CLI\u2026
   (if it did not open, paste this URL into a browser)
-  ${url2}`
+  ${url2}
+  (or log in with a personal access token instead: betterbugs auth login --token)`
         );
         if (!noBrowser) await rt.io.openUrl(url2);
       },
@@ -28128,7 +28179,7 @@ async function configureProxy(env) {
   proxyConfigured = true;
   const proxy = env.HTTPS_PROXY || env.https_proxy || env.HTTP_PROXY || env.http_proxy;
   if (!proxy) return;
-  const mod = await import("./undici-S4L3PN67.js");
+  const mod = await import("./undici-SZV3VG77.js");
   const { EnvHttpProxyAgent, setGlobalDispatcher } = mod.default ?? mod;
   setGlobalDispatcher(new EnvHttpProxyAgent());
 }
@@ -28459,11 +28510,11 @@ ${state.token}`).digest("hex").slice(0, 32);
   async resolveWorkspace(override2) {
     const settings = await this.settings();
     const explicit = override2 || this.globals.workspace || this.env.BETTERBUGS_WORKSPACE || settings.projectConfig?.config.workspace || settings.userConfig.profiles[settings.profile]?.workspace;
-    let list4 = await this.resolverWorkspaces().catch(() => void 0);
-    const fromApi = async () => list4 = await this.resolverWorkspaces(true);
+    let list5 = await this.resolverWorkspaces().catch(() => void 0);
+    const fromApi = async () => list5 = await this.resolverWorkspaces(true);
     if (explicit) {
       if (OBJECT_ID.test(explicit)) {
-        let found = list4?.find((w) => w.id === explicit);
+        let found = list5?.find((w) => w.id === explicit);
         if (!found && this.workspacesFromCache) {
           found = (await fromApi().catch(() => [])).find((w) => w.id === explicit);
         }
@@ -28471,16 +28522,16 @@ ${state.token}`).digest("hex").slice(0, 32);
       }
       const needle = explicit.toLowerCase();
       const named = (all2) => all2.filter((w) => w.name.toLowerCase() === needle || w.slug?.toLowerCase() === needle);
-      let match = named(list4 ?? await fromApi());
+      let match = named(list5 ?? await fromApi());
       if (match.length !== 1 && this.workspacesFromCache) match = named(await fromApi());
       if (match.length === 1) return { id: match[0].id, name: match[0].name, workspace: match[0] };
       throw usageError(
         match.length ? `More than one workspace is named "${explicit}".` : `No workspace named "${explicit}".`,
         `Use a workspace id. Valid options:
-${describeOptions(list4 ?? [])}`
+${describeOptions(list5 ?? [])}`
       );
     }
-    let all = list4 ?? await fromApi();
+    let all = list5 ?? await fromApi();
     if (all.length !== 1 && this.workspacesFromCache) all = await fromApi();
     if (all.length === 1) return { id: all[0].id, name: all[0].name, workspace: all[0] };
     if (all.length === 0)
@@ -28725,11 +28776,11 @@ function isoTime(value) {
   const ms2 = parseLogTime(value);
   return ms2 === null ? null : new Date(ms2).toISOString();
 }
-function entriesOf(list4) {
-  return Array.isArray(list4) ? list4.filter((e) => Boolean(e) && typeof e === "object") : [];
+function entriesOf(list5) {
+  return Array.isArray(list5) ? list5.filter((e) => Boolean(e) && typeof e === "object") : [];
 }
-function byTime(list4) {
-  return list4.map((entry, index) => ({ entry, index, at: parseLogTime(entry.timestamp) ?? Infinity })).sort((a, b) => a.at - b.at || a.index - b.index).map(({ entry }) => entry);
+function byTime(list5) {
+  return list5.map((entry, index) => ({ entry, index, at: parseLogTime(entry.timestamp) ?? Infinity })).sort((a, b) => a.at - b.at || a.index - b.index).map(({ entry }) => entry);
 }
 var CONSOLE_LEVELS = ["error", "warn", "info", "log", "debug"];
 function consoleLevel(entry) {
@@ -28775,17 +28826,17 @@ function networkStatus(entry) {
   return Number.isFinite(n) ? n : null;
 }
 function isFailedRequest(entry) {
-  const status2 = networkStatus(entry);
-  return entry.isError === true || status2 === 0 || status2 !== null && status2 >= 400;
+  const status3 = networkStatus(entry);
+  return entry.isError === true || status3 === 0 || status3 !== null && status3 >= 400;
 }
 function networkDurationMs(entry) {
   if (entry.duration !== void 0 && entry.duration !== null && entry.duration !== "") {
     const d = Number(entry.duration);
     if (Number.isFinite(d)) return Math.round(d);
   }
-  const start = Number(entry.startTime ?? entry.requestTime);
+  const start2 = Number(entry.startTime ?? entry.requestTime);
   const end = Number(entry.endTime ?? entry.responseTime);
-  return Number.isFinite(start) && Number.isFinite(end) && end >= start && start > 0 ? Math.round(end - start) : null;
+  return Number.isFinite(start2) && Number.isFinite(end) && end >= start2 && start2 > 0 ? Math.round(end - start2) : null;
 }
 function networkTime(entry) {
   return parseLogTime(entry.timestamp ?? entry.startTime ?? entry.requestTime);
@@ -29033,8 +29084,8 @@ function pageSite(evidence) {
   return siteOf(nav?.eventData) ?? siteOf(nav?.url) ?? siteOf(entriesOf(evidence.console).find((c) => c.url)?.url);
 }
 function bodyError(entry) {
-  const status2 = networkStatus(entry);
-  if (status2 === null || status2 < 200 || status2 >= 300) return void 0;
+  const status3 = networkStatus(entry);
+  if (status3 === null || status3 < 200 || status3 >= 300) return void 0;
   let body = entry.response;
   if (typeof body === "string") {
     if (!body || body.length > MAX_BODY_TO_PARSE) return void 0;
@@ -29060,10 +29111,10 @@ var withoutBodies = ({ requestBody: _req, response: _res, ...rest }) => rest;
 function outOfOrder(network) {
   const groups = /* @__PURE__ */ new Map();
   for (const e of network) {
-    const status2 = networkStatus(e);
-    const start = parseLogTime(e.startTime ?? e.timestamp);
+    const status3 = networkStatus(e);
+    const start2 = parseLogTime(e.startTime ?? e.timestamp);
     const end = parseLogTime(e.endTime ?? e.responseTime);
-    if (status2 === null || status2 < 200 || status2 >= 300 || start === null || end === null) continue;
+    if (status3 === null || status3 < 200 || status3 >= 300 || start2 === null || end === null) continue;
     let key;
     try {
       const u = new URL(String(e.url));
@@ -29071,18 +29122,18 @@ function outOfOrder(network) {
     } catch {
       continue;
     }
-    const list4 = groups.get(key) ?? [];
-    list4.push({ e, start, end });
-    groups.set(key, list4);
+    const list5 = groups.get(key) ?? [];
+    list5.push({ e, start: start2, end });
+    groups.set(key, list5);
   }
   const pairs = [];
-  for (const list4 of groups.values()) {
-    list4.sort((a, b) => a.start - b.start);
+  for (const list5 of groups.values()) {
+    list5.sort((a, b) => a.start - b.start);
     let found = false;
-    for (let i = 0; i < list4.length && !found; i++) {
-      for (let j = i + 1; j < list4.length && !found; j++) {
-        if (list4[i].end > list4[j].end) {
-          pairs.push([list4[i].e, list4[j].e]);
+    for (let i = 0; i < list5.length && !found; i++) {
+      for (let j = i + 1; j < list5.length && !found; j++) {
+        if (list5[i].end > list5[j].end) {
+          pairs.push([list5[i].e, list5[j].e]);
           found = true;
         }
       }
@@ -29185,9 +29236,9 @@ function signalsFrom(raw, r) {
 function computeSignals(evidence, r) {
   return signalsFrom(rankEvidence(evidence), r);
 }
-function severity(status2) {
-  if (status2 === null || status2 === 0) return 2;
-  if (status2 >= 500) return 3;
+function severity(status3) {
+  if (status3 === null || status3 === 0) return 2;
+  if (status3 >= 500) return 3;
   return 1;
 }
 function shortUrl(url2) {
@@ -29418,8 +29469,8 @@ function assertDateOrder(since, until) {
   }
 }
 function splitList(values) {
-  const list4 = Array.isArray(values) ? values : values ? [values] : [];
-  return list4.flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
+  const list5 = Array.isArray(values) ? values : values ? [values] : [];
+  return list5.flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
 }
 
 // src/commands/bug-read.ts
@@ -29680,8 +29731,8 @@ var getNetwork = defineCommand({
       human: () => {
         if (!data.length) return "No requests match.";
         return data.map((r) => {
-          const status2 = r.status === 0 ? "ERR" : String(r.status ?? "???");
-          const colored = r.failed ? rt.colors.red(status2) : rt.colors.green(status2);
+          const status3 = r.status === 0 ? "ERR" : String(r.status ?? "???");
+          const colored = r.failed ? rt.colors.red(status3) : rt.colors.green(status3);
           let line2 = `${rt.colors.dim(isoDate(r.time ?? void 0))} ${colored} ${r.method.padEnd(6)} ${r.url}${r.durationMs !== null ? rt.colors.dim(` ${r.durationMs}ms`) : ""}`;
           if (r.error) line2 += `
     error: ${r.error}`;
@@ -29993,8 +30044,8 @@ var getAssignees = defineCommand({
   phase: 1,
   async run(rt, [ref]) {
     const b = await rt.resolveBug(ref);
-    const list4 = await (await rt.api()).getAssignees(b.workspaceId, b.projectId, b.bugId);
-    const data = list4.map((a) => ({
+    const list5 = await (await rt.api()).getAssignees(b.workspaceId, b.projectId, b.bugId);
+    const data = list5.map((a) => ({
       recordId: a.id ?? null,
       userId: a.assignedTo?.id ?? a.assignedToId ?? null,
       name: a.assignedTo?.name ?? null,
@@ -30388,9 +30439,473 @@ Added ${ARTIFACTS_DIR_NAME}/ to .gitignore` : ""}`
 var configCommands = [init, set2, unset, list2];
 
 // src/commands/doctor.ts
-import { execFile as execFile2 } from "child_process";
-import { access, constants, mkdir as mkdir3, readFile as readFile3, stat as stat2 } from "fs/promises";
+import { execFile as execFile3 } from "child_process";
+import { access, constants, mkdir as mkdir4, readFile as readFile4, stat as stat2 } from "fs/promises";
+import { join as join9 } from "path";
+
+// src/recorder/chrome.ts
+import { execFile as execFile2, spawn as spawn3 } from "child_process";
+import { mkdir as mkdir3, readdir, rm as rm4 } from "fs/promises";
+import { join as join8 } from "path";
+
+// src/recorder/cdp.ts
+var import_undici = __toESM(require_undici(), 1);
+import { readFile as readFile3 } from "fs/promises";
+import { homedir as homedir2 } from "os";
 import { join as join7 } from "path";
+var CdpConnection = class _CdpConnection {
+  constructor(ws) {
+    this.ws = ws;
+    ws.addEventListener("message", (ev) => this.onMessage(String(ev.data)));
+    ws.addEventListener(
+      "close",
+      (ev) => this.onClosed(`closed (${ev.code}${ev.reason ? ` ${ev.reason}` : ""})`)
+    );
+    ws.addEventListener("error", () => this.onClosed("connection error"));
+  }
+  nextId = 1;
+  pending = /* @__PURE__ */ new Map();
+  handlers = /* @__PURE__ */ new Map();
+  closeHandlers = /* @__PURE__ */ new Set();
+  closed = false;
+  static connect(url2, timeoutMs = 1e4) {
+    return new Promise((resolve12, reject) => {
+      let settled = false;
+      const ws = new import_undici.WebSocket(url2);
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        try {
+          ws.close();
+        } catch {
+        }
+        reject(cdpUnreachable(url2, "timed out"));
+      }, timeoutMs);
+      ws.addEventListener("open", () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve12(new _CdpConnection(ws));
+      });
+      ws.addEventListener("error", (ev) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(cdpUnreachable(url2, ev.message ?? "connection refused"));
+      });
+    });
+  }
+  send(method, params = {}, sessionId, timeoutMs = 3e4) {
+    if (this.closed) return Promise.reject(new Error(`CDP connection closed (${method})`));
+    const id2 = this.nextId++;
+    return new Promise((resolve12, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id2);
+        reject(new Error(`CDP ${method} timed out`));
+      }, timeoutMs);
+      this.pending.set(id2, { resolve: resolve12, reject, method, timer });
+      this.ws.send(JSON.stringify({ id: id2, method, params, ...sessionId ? { sessionId } : {} }));
+    });
+  }
+  on(method, handler) {
+    let set3 = this.handlers.get(method);
+    if (!set3) this.handlers.set(method, set3 = /* @__PURE__ */ new Set());
+    set3.add(handler);
+    return () => set3.delete(handler);
+  }
+  onClose(handler) {
+    this.closeHandlers.add(handler);
+  }
+  close() {
+    if (this.closed) return;
+    try {
+      this.ws.close();
+    } catch {
+    }
+    this.onClosed("closed by recorder");
+  }
+  onMessage(text2) {
+    let msg;
+    try {
+      msg = JSON.parse(text2);
+    } catch {
+      return;
+    }
+    if (typeof msg.id === "number") {
+      const p = this.pending.get(msg.id);
+      if (!p) return;
+      this.pending.delete(msg.id);
+      clearTimeout(p.timer);
+      if (msg.error) p.reject(new Error(`CDP ${p.method}: ${msg.error.message ?? "error"}`));
+      else p.resolve(msg.result);
+      return;
+    }
+    if (msg.method) {
+      for (const h of this.handlers.get(msg.method) ?? []) {
+        try {
+          h(msg.params ?? {}, msg.sessionId);
+        } catch {
+        }
+      }
+    }
+  }
+  onClosed(reason) {
+    if (this.closed) return;
+    this.closed = true;
+    for (const [, p] of this.pending) {
+      clearTimeout(p.timer);
+      p.reject(new Error(`CDP connection ${reason}`));
+    }
+    this.pending.clear();
+    for (const h of this.closeHandlers) {
+      try {
+        h(reason);
+      } catch {
+      }
+    }
+  }
+};
+function cdpUnreachable(url2, why) {
+  return new CliError("network", `Could not connect to Chrome at ${url2}: ${why}.`, {
+    hint: "Start Chrome with --remote-debugging-port=9222 (and a --user-data-dir), or use `betterbugs record start --launch`."
+  });
+}
+var LOOPBACK = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+function isLoopbackHost(host) {
+  return LOOPBACK.has(host.toLowerCase());
+}
+function parseCdpInput(input2, opts = {}) {
+  const value = input2.trim();
+  const shape = 'a port (9222), host:port, an http:// or ws:// URL, or "auto"';
+  if (!value) throw usageError(`--cdp needs ${shape}.`);
+  if (value === "auto") return "auto";
+  let url2;
+  try {
+    url2 = new URL(
+      /^\d+$/.test(value) ? `http://127.0.0.1:${value}` : /^[\w.-]+:\d+$/.test(value) || /^\[[0-9a-f:]+\]:\d+$/i.test(value) ? `http://${value}` : value
+    );
+  } catch {
+    throw usageError(`--cdp "${value}" is not ${shape}.`);
+  }
+  if (!["http:", "https:", "ws:", "wss:"].includes(url2.protocol))
+    throw usageError(`--cdp "${value}" is not ${shape}.`);
+  if (url2.port === "0") throw usageError(`--cdp "${value}": the port must be from 1 to 65535.`);
+  if (!opts.allowRemote && !isLoopbackHost(url2.hostname)) {
+    throw usageError(
+      `--cdp points at ${url2.hostname}, which is not this machine.`,
+      "CDP gives full control of that browser. Pass --allow-remote-cdp if you really mean it."
+    );
+  }
+  return url2;
+}
+async function resolveCdpTarget(input2, opts = {}) {
+  const url2 = parseCdpInput(input2, opts);
+  if (url2 === "auto") return autoTarget(opts.env ?? process.env);
+  const port = Number(url2.port || (url2.protocol === "https:" || url2.protocol === "wss:" ? 443 : 80));
+  const httpBase = `${url2.protocol === "wss:" || url2.protocol === "https:" ? "https" : "http"}://${url2.host}`;
+  if (url2.protocol === "ws:" || url2.protocol === "wss:") {
+    return { wsEndpoint: url2.toString(), httpUrl: httpBase, port };
+  }
+  const version2 = await fetchVersion(httpBase);
+  return { wsEndpoint: version2, httpUrl: httpBase, port };
+}
+async function fetchVersion(httpBase) {
+  let res2;
+  try {
+    res2 = await fetch(`${httpBase}/json/version`, { signal: AbortSignal.timeout(5e3) });
+  } catch (err) {
+    throw cdpUnreachable(httpBase, err instanceof Error ? err.message : String(err));
+  }
+  if (!res2.ok) throw cdpUnreachable(httpBase, `HTTP ${res2.status} from /json/version`);
+  const body = await res2.json().catch(() => ({}));
+  if (!body.webSocketDebuggerUrl) throw cdpUnreachable(httpBase, "no webSocketDebuggerUrl in /json/version");
+  return body.webSocketDebuggerUrl;
+}
+function defaultProfileDirs(env) {
+  const home = homedir2();
+  if (process.platform === "win32") {
+    const local = env.LOCALAPPDATA || join7(home, "AppData", "Local");
+    return [
+      join7(local, "Google", "Chrome", "User Data"),
+      join7(local, "Google", "Chrome Beta", "User Data"),
+      join7(local, "Google", "Chrome SxS", "User Data"),
+      join7(local, "Chromium", "User Data")
+    ];
+  }
+  if (process.platform === "darwin") {
+    const base = join7(home, "Library", "Application Support");
+    return [
+      join7(base, "Google", "Chrome"),
+      join7(base, "Google", "Chrome Beta"),
+      join7(base, "Google", "Chrome Canary"),
+      join7(base, "Chromium")
+    ];
+  }
+  const config2 = env.XDG_CONFIG_HOME || join7(home, ".config");
+  return [
+    join7(config2, "google-chrome"),
+    join7(config2, "google-chrome-beta"),
+    join7(config2, "google-chrome-unstable"),
+    join7(config2, "chromium")
+  ];
+}
+async function readDevToolsActivePort(profileDir) {
+  let text2;
+  try {
+    text2 = await readFile3(join7(profileDir, "DevToolsActivePort"), "utf8");
+  } catch {
+    return void 0;
+  }
+  const [portLine, path2] = text2.split(/\r?\n/);
+  const port = Number(portLine);
+  if (!Number.isInteger(port) || port <= 0 || !path2?.startsWith("/devtools/browser/")) return void 0;
+  return { wsEndpoint: `ws://127.0.0.1:${port}${path2}`, httpUrl: `http://127.0.0.1:${port}`, port };
+}
+async function autoTarget(env) {
+  for (const dir of defaultProfileDirs(env)) {
+    const found = await readDevToolsActivePort(dir);
+    if (!found) continue;
+    try {
+      await CdpConnection.connect(found.wsEndpoint, 3e3).then((c) => c.close());
+      return found;
+    } catch {
+    }
+  }
+  throw new CliError("not_found", "No Chrome with remote debugging enabled was found.", {
+    hint: "In Chrome 144+, enable it at chrome://inspect/#remote-debugging, or pass --cdp <port>, or use --launch."
+  });
+}
+
+// src/recorder/chrome.ts
+function chromeCandidates(env = process.env) {
+  if (process.platform === "win32") {
+    const roots = [env.PROGRAMFILES, env["PROGRAMFILES(X86)"], env.LOCALAPPDATA].filter(Boolean);
+    return roots.flatMap((r) => [
+      join8(r, "Google", "Chrome", "Application", "chrome.exe"),
+      join8(r, "Google", "Chrome Beta", "Application", "chrome.exe"),
+      join8(r, "Chromium", "Application", "chrome.exe"),
+      join8(r, "Microsoft", "Edge", "Application", "msedge.exe")
+    ]);
+  }
+  if (process.platform === "darwin") {
+    return [
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "/Applications/Google Chrome Beta.app/Contents/MacOS/Google Chrome Beta",
+      "/Applications/Chromium.app/Contents/MacOS/Chromium",
+      "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
+    ];
+  }
+  const dirs = (env.PATH ?? "/usr/local/bin:/usr/bin:/bin").split(":");
+  const names = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"];
+  return names.flatMap((n) => dirs.map((d) => join8(d, n)));
+}
+async function findChrome(env = process.env, explicit) {
+  const preferred = explicit || env.BETTERBUGS_CHROME_PATH;
+  if (preferred) return await pathExists(preferred) ? preferred : void 0;
+  for (const candidate of chromeCandidates(env)) {
+    if (await pathExists(candidate)) return candidate;
+  }
+  return void 0;
+}
+async function launchChrome(opts) {
+  const env = opts.env ?? process.env;
+  const exe = await findChrome(env, opts.chromePath);
+  if (!exe && opts.chromePath) {
+    throw new CliError("missing_dependency", `--chrome-path ${opts.chromePath} does not exist.`, {
+      hint: "Pass the path of the Chrome or Chromium executable itself."
+    });
+  }
+  if (!exe && env.BETTERBUGS_CHROME_PATH) {
+    throw new CliError(
+      "missing_dependency",
+      `BETTERBUGS_CHROME_PATH points at ${env.BETTERBUGS_CHROME_PATH}, which does not exist.`,
+      { hint: "Fix or unset BETTERBUGS_CHROME_PATH (unset, the usual install locations are searched)." }
+    );
+  }
+  if (!exe) {
+    throw new CliError("missing_dependency", "Chrome was not found on this machine.", {
+      hint: "Install Google Chrome, or pass --chrome-path / set BETTERBUGS_CHROME_PATH to a Chromium-based browser."
+    });
+  }
+  if (opts.port !== void 0) {
+    const running = await cdpPortInUse(opts.port);
+    if (running) {
+      throw new CliError("usage", `${running} is already listening on port ${opts.port}.`, {
+        hint: `Record it with \`betterbugs record start --cdp ${opts.port}\`, or pick another --port.`
+      });
+    }
+  }
+  await mkdir3(opts.userDataDir, { recursive: true });
+  const live = await liveProfileTarget(opts.userDataDir);
+  if (live) {
+    throw new CliError(
+      "usage",
+      `Chrome is already running on the profile ${opts.userDataDir} (port ${live.port}).`,
+      {
+        hint: `Record it with \`betterbugs record start --cdp ${live.port}\`, or close it first.`
+      }
+    );
+  }
+  await rm4(join8(opts.userDataDir, "DevToolsActivePort"), { force: true });
+  const args = [
+    `--remote-debugging-port=${opts.port ?? 0}`,
+    "--remote-debugging-address=127.0.0.1",
+    `--user-data-dir=${opts.userDataDir}`,
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-features=Translate",
+    ...opts.headless ? ["--headless=new", "--window-size=1440,900"] : [],
+    opts.url || "about:blank"
+  ];
+  const child = spawn3(exe, args, { stdio: "ignore", detached: Boolean(opts.detached) });
+  let exited;
+  child.once("exit", (code, signal) => {
+    exited = `exited with ${signal ?? code}`;
+  });
+  child.once("error", (err) => {
+    exited = err.message;
+  });
+  const deadline = Date.now() + 2e4;
+  while (Date.now() < deadline) {
+    if (exited) break;
+    const target2 = opts.port !== void 0 ? await resolveCdpTarget(String(opts.port)).catch(() => void 0) : await readDevToolsActivePort(opts.userDataDir);
+    if (target2) return { process: child, pid: child.pid ?? 0, target: target2, userDataDir: opts.userDataDir };
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  try {
+    child.kill();
+  } catch {
+  }
+  if (exited === "exited with 0") {
+    throw new CliError("usage", `Another Chrome is already using the profile ${opts.userDataDir}.`, {
+      hint: "Close that Chrome, record it with --cdp <its port>, or pass a different --user-data-dir / --port."
+    });
+  }
+  const portHint = opts.port !== void 0 ? ` Is port ${opts.port} already in use? Pick another with --port.` : "";
+  throw new CliError("error", `Chrome did not start with remote debugging (${exited ?? "timed out"}).`, {
+    hint: `Check that ${exe} runs.${portHint}`
+  });
+}
+async function liveProfileTarget(userDataDir) {
+  const found = await readDevToolsActivePort(userDataDir);
+  if (!found) return void 0;
+  try {
+    const res2 = await fetch(`${found.httpUrl}/json/version`, { signal: AbortSignal.timeout(1500) });
+    if (!res2.ok) return void 0;
+    const body = await res2.json().catch(() => ({}));
+    const path2 = (url2) => url2 ? new URL(url2).pathname : void 0;
+    return path2(body.webSocketDebuggerUrl) === path2(found.wsEndpoint) ? found : void 0;
+  } catch {
+    return void 0;
+  }
+}
+async function cdpPortInUse(port) {
+  try {
+    const res2 = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(1500) });
+    if (!res2.ok) return void 0;
+    const body = await res2.json().catch(() => ({}));
+    return body.Browser ?? "a browser";
+  } catch {
+    return void 0;
+  }
+}
+function execText(file2, args, timeoutMs) {
+  return new Promise((resolve12) => {
+    execFile2(
+      file2,
+      args,
+      { windowsHide: true, timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024 },
+      (err, stdout) => resolve12(err ? void 0 : String(stdout))
+    );
+  });
+}
+function expandWindowsVars(value, env) {
+  return value.replace(/%([^%]+)%/g, (all, name) => {
+    const key = Object.keys(env).find((k) => k.toUpperCase() === name.toUpperCase());
+    return key ? env[key] ?? all : all;
+  });
+}
+async function currentWindowsPath(env) {
+  const read = async (key) => {
+    const out = await execText("reg", ["query", key, "/v", "Path"], 5e3);
+    const m = out && /\bPath\s+REG_(?:EXPAND_)?SZ\s+(.*)$/im.exec(out);
+    return m ? expandWindowsVars(m[1].trim(), env).split(";") : [];
+  };
+  const [user, machine] = await Promise.all([
+    read("HKCU\\Environment"),
+    read("HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment")
+  ]);
+  return [...machine, ...user].filter(Boolean);
+}
+async function ffmpegCandidateDirs(env) {
+  if (process.platform === "win32") {
+    const local = env.LOCALAPPDATA ?? "";
+    const dirs = [...await currentWindowsPath(env), join8(local, "Microsoft", "WinGet", "Links")];
+    const packages = join8(local, "Microsoft", "WinGet", "Packages");
+    try {
+      for (const pkg of (await readdir(packages)).filter((d) => /ffmpeg/i.test(d))) {
+        for (const build of await readdir(join8(packages, pkg)).catch(() => [])) {
+          dirs.push(join8(packages, pkg, build, "bin"));
+        }
+      }
+    } catch {
+    }
+    dirs.push(
+      join8(env.ProgramData ?? "C:\\ProgramData", "chocolatey", "bin"),
+      join8(env.USERPROFILE ?? "", "scoop", "shims"),
+      join8(env.ProgramFiles ?? "C:\\Program Files", "ffmpeg", "bin"),
+      "C:\\ffmpeg\\bin"
+    );
+    return dirs;
+  }
+  return ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/snap/bin"];
+}
+var ffmpegLookup;
+function findFfmpeg(env = process.env) {
+  ffmpegLookup ??= (async () => {
+    const explicit = env.BETTERBUGS_FFMPEG_PATH;
+    if (explicit) return await pathExists(explicit) ? explicit : void 0;
+    if (await execText("ffmpeg", ["-version"], 1e4)) return "ffmpeg";
+    const exe = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
+    for (const dir of await ffmpegCandidateDirs(env)) {
+      const candidate = join8(dir, exe);
+      if (await pathExists(candidate) && await execText(candidate, ["-version"], 1e4))
+        return candidate;
+    }
+    return void 0;
+  })();
+  return ffmpegLookup;
+}
+async function ffmpegEncoders(env = process.env) {
+  const envPath = env.BETTERBUGS_FFMPEG_PATH || void 0;
+  const path2 = await findFfmpeg(env);
+  const out = path2 ? await execText(path2, ["-hide_banner", "-encoders"], 1e4) : void 0;
+  if (!path2 || out === void 0) return { installed: false, h264: false, vp8: false, envPath };
+  return { installed: true, path: path2, h264: /\blibx264\b/.test(out), vp8: /\blibvpx\b/.test(out), envPath };
+}
+function ffmpegMissingReason(enc2) {
+  return enc2.envPath ? `BETTERBUGS_FFMPEG_PATH (${enc2.envPath}) is not a working ffmpeg` : "ffmpeg is not installed";
+}
+function runFfmpeg(path2, args, timeoutMs) {
+  return new Promise((resolve12, reject) => {
+    execFile2(
+      path2,
+      args,
+      { windowsHide: true, timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 },
+      (err, _o, stderr) => {
+        if (!err) return resolve12();
+        reject(
+          new CliError(
+            "recording_failed",
+            `ffmpeg failed: ${String(stderr || err.message).trim().split("\n").slice(-3).join(" ")}`
+          )
+        );
+      }
+    );
+  });
+}
+
+// src/commands/doctor.ts
 var doctor = defineCommand({
   path: ["doctor"],
   summary: "Check auth, connectivity, versions, config and write permissions",
@@ -30400,7 +30915,7 @@ var doctor = defineCommand({
   phase: 1,
   async run(rt) {
     const checks = [];
-    const add = (name, status2, detail, hint) => checks.push({ name, status: status2, detail, ...hint ? { hint } : {} });
+    const add = (name, status3, detail, hint) => checks.push({ name, status: status3, detail, ...hint ? { hint } : {} });
     const major = Number(process.versions.node.split(".")[0]);
     add(
       "node",
@@ -30422,7 +30937,7 @@ var doctor = defineCommand({
       );
     }
     try {
-      await mkdir3(configDir(rt.env), { recursive: true, mode: 448 });
+      await mkdir4(configDir(rt.env), { recursive: true, mode: 448 });
       await access(configDir(rt.env), constants.W_OK);
       add("config-dir", "ok", `${configDir(rt.env)} is writable`);
     } catch {
@@ -30532,14 +31047,30 @@ var doctor = defineCommand({
         }
       }
     }
+    const enc2 = await ffmpegEncoders(rt.env);
+    const offPath = enc2.installed && enc2.path !== "ffmpeg" && !enc2.envPath;
+    add(
+      "ffmpeg",
+      enc2.installed && (enc2.h264 || enc2.vp8) ? "ok" : "warn",
+      enc2.installed ? `${enc2.path !== "ffmpeg" ? enc2.path : "installed"}${enc2.h264 ? " (libx264)" : enc2.vp8 ? " (libvpx)" : ", but without libx264 or libvpx"}` : enc2.envPath ? `${ffmpegMissingReason(enc2)}: recordings get a screenshot instead of a video` : "not installed: recordings get a screenshot instead of a video, and `get frames` is unavailable",
+      !enc2.installed && enc2.envPath ? "Fix or unset BETTERBUGS_FFMPEG_PATH (unset, PATH and the usual install folders are searched)." : !enc2.installed || !(enc2.h264 || enc2.vp8) ? "Install ffmpeg (brew install ffmpeg / winget install ffmpeg / apt install ffmpeg)." : offPath ? "Not on this terminal\u2019s PATH (opened before the install?): `record` finds it anyway; open a new terminal for `get frames`." : void 0
+    );
+    const chrome = await findChrome(rt.env);
+    const chromeEnv = rt.env.BETTERBUGS_CHROME_PATH;
+    add(
+      "chrome",
+      chrome ? "ok" : "warn",
+      chrome ? `${chrome} (for \`record start --launch\`)` : chromeEnv ? `BETTERBUGS_CHROME_PATH points at ${chromeEnv}, which does not exist (only \`record start --launch\` needs Chrome)` : "Chrome not found (only `record start --launch` needs it)",
+      chrome ? void 0 : chromeEnv ? "Fix or unset BETTERBUGS_CHROME_PATH." : "Install Chrome, or set BETTERBUGS_CHROME_PATH."
+    );
     try {
       await access(rt.io.cwd, constants.W_OK);
       add("workdir", "ok", `${rt.io.cwd} is writable (pull writes ${ARTIFACTS_DIR_NAME}/ here)`);
     } catch {
       add("workdir", "warn", `${rt.io.cwd} is not writable`, "Use --out <dir> with pull.");
     }
-    if (await pathExists(join7(rt.io.cwd, ".git"))) {
-      const gi = await pathExists(join7(rt.io.cwd, ".gitignore")) ? await readFile3(join7(rt.io.cwd, ".gitignore"), "utf8") : "";
+    if (await pathExists(join9(rt.io.cwd, ".git"))) {
+      const gi = await pathExists(join9(rt.io.cwd, ".gitignore")) ? await readFile4(join9(rt.io.cwd, ".gitignore"), "utf8") : "";
       const ignored = gi.split(/\r?\n/).some((l) => l.trim().replace(/\/$/, "") === ARTIFACTS_DIR_NAME);
       add(
         "gitignore",
@@ -30587,23 +31118,23 @@ function apiCheck(apiUrl, outcome) {
       detail: e?.message ?? String(outcome.error),
       hint: e?.hint ?? "Check your connection and BETTERBUGS_API_URL."
     };
-  const status2 = e.status ?? 0;
-  if (status2 === 404)
+  const status3 = e.status ?? 0;
+  if (status3 === 404)
     return {
       status: "fail",
       detail: `${apiUrl} has no BetterBugs CLI endpoint (HTTP 404): not a BetterBugs API, or one too old for this CLI`,
       hint: urlHint
     };
-  if (status2 >= 500)
+  if (status3 >= 500)
     return {
       status: "fail",
-      detail: `${apiUrl} is failing (HTTP ${status2})`,
+      detail: `${apiUrl} is failing (HTTP ${status3})`,
       hint: "BetterBugs may be down; retry in a few minutes."
     };
   return {
     status: "warn",
-    detail: `${apiUrl} answered HTTP ${status2 || "?"}: ${e.message}`,
-    hint: status2 === 429 ? "Rate limited; retry shortly." : urlHint
+    detail: `${apiUrl} answered HTTP ${status3 || "?"}: ${e.message}`,
+    hint: status3 === 429 ? "Rate limited; retry shortly." : urlHint
   };
 }
 function loginExpiry(stored, now = Date.now()) {
@@ -30629,7 +31160,7 @@ function loginExpiry(stored, now = Date.now()) {
 }
 function windowsAcl(file2) {
   return new Promise((resolvePromise) => {
-    execFile2(
+    execFile3(
       "icacls",
       [file2],
       { windowsHide: true, timeout: 5e3 },
@@ -31110,8 +31641,8 @@ function criteriaText(criteria) {
     if (value === null || value === false) continue;
     if (value === true) parts.push(name);
     else if (typeof value === "object")
-      for (const [mode, list4] of Object.entries(value))
-        parts.push(`${name}${mode === "not" ? " not" : ""}: ${list4.join(",")}`);
+      for (const [mode, list5] of Object.entries(value))
+        parts.push(`${name}${mode === "not" ? " not" : ""}: ${list5.join(",")}`);
     else parts.push(`${name}: ${value}`);
   }
   return parts.join("; ") || "everything";
@@ -31128,11 +31659,11 @@ function filterRow(f, me) {
   };
 }
 async function findFilter(rt, ws, project, ref) {
-  const list4 = await (await rt.api()).listFilters(ws, project);
-  const byId = list4.find((f) => f.id === ref.trim());
+  const list5 = await (await rt.api()).listFilters(ws, project);
+  const byId = list5.find((f) => f.id === ref.trim());
   if (byId) return byId;
   const needle = ref.trim().toLowerCase();
-  const named = list4.filter((f) => f.filter?.filterName?.toLowerCase() === needle);
+  const named = list5.filter((f) => f.filter?.filterName?.toLowerCase() === needle);
   if (named.length > 1) {
     const me = (await rt.userInfo()).sub;
     const mine = named.filter((f) => f.userId === me);
@@ -31641,22 +32172,22 @@ var listAssignable = defineCommand({
 var listCommands = [listWorkspaces, listProjects, listBugs, listAssignable];
 
 // src/commands/misc.ts
-import { execFile as execFile3 } from "child_process";
-import { readFile as readFile4, appendFile as appendFile2, mkdir as mkdir4, readdir, rm as rm4, rmdir } from "fs/promises";
-import { homedir as homedir2 } from "os";
-import { dirname as dirname4, join as join8 } from "path";
+import { execFile as execFile4 } from "child_process";
+import { readFile as readFile5, appendFile as appendFile2, mkdir as mkdir5, readdir as readdir2, rm as rm5, rmdir } from "fs/promises";
+import { homedir as homedir3 } from "os";
+import { dirname as dirname4, join as join10 } from "path";
 var CLI_DATA_ENTRIES = ["credentials.json", "config.json", "logs", "cache"];
 async function removeCliData(dir) {
   const removed = [];
   for (const name of CLI_DATA_ENTRIES) {
-    const path2 = join8(dir, name);
+    const path2 = join10(dir, name);
     if (await pathExists(path2)) {
-      await rm4(path2, { recursive: true, force: true });
+      await rm5(path2, { recursive: true, force: true });
       removed.push(path2);
     }
   }
   try {
-    if ((await readdir(dir)).length === 0) {
+    if ((await readdir2(dir)).length === 0) {
       await rmdir(dir);
       removed.push(dir);
     }
@@ -31697,7 +32228,7 @@ function detectShell(env) {
 }
 function powershellProfile(exe) {
   return new Promise((resolvePromise) => {
-    execFile3(
+    execFile4(
       exe,
       ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "$PROFILE.CurrentUserCurrentHost"],
       { windowsHide: true, timeout: 1e4 },
@@ -31710,19 +32241,19 @@ async function powershellProfilePath(home) {
     const path2 = await powershellProfile(exe);
     if (path2) return path2;
   }
-  return process.platform === "win32" ? join8(home, "Documents", "WindowsPowerShell", "Microsoft.PowerShell_profile.ps1") : join8(home, ".config", "powershell", "Microsoft.PowerShell_profile.ps1");
+  return process.platform === "win32" ? join10(home, "Documents", "WindowsPowerShell", "Microsoft.PowerShell_profile.ps1") : join10(home, ".config", "powershell", "Microsoft.PowerShell_profile.ps1");
 }
 async function aliasFor(shell) {
-  const home = homedir2();
+  const home = homedir3();
   switch (shell) {
     case "zsh":
-      return { file: join8(home, ".zshrc"), line: "alias bb=betterbugs" };
+      return { file: join10(home, ".zshrc"), line: "alias bb=betterbugs" };
     case "fish":
-      return { file: join8(home, ".config", "fish", "config.fish"), line: "alias bb betterbugs" };
+      return { file: join10(home, ".config", "fish", "config.fish"), line: "alias bb betterbugs" };
     case "powershell":
       return { file: await powershellProfilePath(home), line: "Set-Alias -Name bb -Value betterbugs" };
     default:
-      return { file: join8(home, ".bashrc"), line: "alias bb=betterbugs" };
+      return { file: join10(home, ".bashrc"), line: "alias bb=betterbugs" };
   }
 }
 var aliasInstall = defineCommand({
@@ -31740,12 +32271,12 @@ var aliasInstall = defineCommand({
     const shell = opts.shell ?? detectShell(rt.env);
     const { file: file2, line: line2 } = await aliasFor(shell);
     if (opts.print) return { data: { shell, file: file2, line: line2, result: "printed" }, human: line2 };
-    const current2 = await pathExists(file2) ? await readFile4(file2, "utf8") : "";
+    const current2 = await pathExists(file2) ? await readFile5(file2, "utf8") : "";
     if (current2.includes(line2))
       return { data: { shell, file: file2, line: line2, result: "present" }, human: `Already in ${file2}` };
     if (!await rt.confirm(`Add "${line2}" to ${file2}?`))
       throw usageError("Not changed.", `Add it yourself: ${line2}`);
-    await mkdir4(dirname4(file2), { recursive: true });
+    await mkdir5(dirname4(file2), { recursive: true });
     await appendFile2(file2, `${current2 && !current2.endsWith("\n") ? "\n" : ""}# BetterBugs CLI
 ${line2}
 `);
@@ -31757,13 +32288,13 @@ ${line2}
 });
 var NPM_PACKAGE = "@betterbugs/cli";
 function runNpm(args) {
-  return new Promise((resolve10) => {
-    execFile3(
+  return new Promise((resolve12) => {
+    execFile4(
       "npm",
       args,
       { shell: process.platform === "win32", windowsHide: true, maxBuffer: 10 * 1024 * 1024 },
       (err, stdout, stderr) => {
-        resolve10({ code: err ? err.code ?? 1 : 0, output: `${stdout}${stderr}` });
+        resolve12({ code: err ? err.code ?? 1 : 0, output: `${stdout}${stderr}` });
       }
     );
   });
@@ -31838,9 +32369,9 @@ var uninstall = defineCommand({
 var miscCommands = [open3, aliasInstall, upgrade, uninstall];
 
 // src/commands/pull.ts
-import { execFile as execFile4 } from "child_process";
-import { chmod as chmod2, lstat, mkdir as mkdir5, stat as stat3 } from "fs/promises";
-import { join as join9, relative, resolve as resolve2 } from "path";
+import { execFile as execFile5 } from "child_process";
+import { chmod as chmod2, lstat, mkdir as mkdir6, stat as stat3 } from "fs/promises";
+import { join as join11, relative, resolve as resolve2 } from "path";
 
 // src/artifacts/har.ts
 function queryString(url2, r) {
@@ -31850,19 +32381,19 @@ function queryString(url2, r) {
     return [];
   }
 }
-function harHeaders(list4, r) {
-  return headerList(list4).map((h) => ({ name: h.name, value: r.header(h.name, h.value) }));
+function harHeaders(list5, r) {
+  return headerList(list5).map((h) => ({ name: h.name, value: r.header(h.name, h.value) }));
 }
 function toHar(entries, r) {
-  const list4 = entriesOf(entries).map((e, i) => ({ e, i, at: networkTime(e) ?? Infinity })).sort((a, b) => a.at - b.at || a.i - b.i).map(({ e }) => e);
+  const list5 = entriesOf(entries).map((e, i) => ({ e, i, at: networkTime(e) ?? Infinity })).sort((a, b) => a.at - b.at || a.i - b.i).map(({ e }) => e);
   return {
     log: {
       version: "1.2",
       creator: { name: "betterbugs-cli", version: VERSION },
       pages: [],
-      entries: list4.map((e) => {
+      entries: list5.map((e) => {
         const url2 = String(e.url ?? "");
-        const status2 = networkStatus(e);
+        const status3 = networkStatus(e);
         const time3 = networkDurationMs(e) ?? 0;
         const started = networkTime(e);
         const requestBody = bodyText(e.requestBody, r, Infinity);
@@ -31883,7 +32414,7 @@ function toHar(entries, r) {
             ...requestBody ? { postData: { mimeType: requestType, text: requestBody } } : {}
           },
           response: {
-            status: status2 ?? 0,
+            status: status3 ?? 0,
             statusText: String(e.statusLine ?? "").replace(/^HTTP\/[\d.]+\s+\d+\s*/, ""),
             httpVersion: "HTTP/1.1",
             cookies: [],
@@ -31991,13 +32522,13 @@ function renderReadme(input2) {
 // src/commands/pull.ts
 function gitCheckIgnored(dir) {
   return new Promise((done) => {
-    execFile4(
+    execFile5(
       "git",
       ["-C", dir, "rev-parse", "--is-inside-work-tree"],
       { windowsHide: true },
       (err, stdout) => {
         if (err || stdout.trim() !== "true") return done("no-repo");
-        execFile4(
+        execFile5(
           "git",
           ["-C", dir, "check-ignore", "-q", "."],
           { windowsHide: true },
@@ -32047,8 +32578,8 @@ var pull = defineCommand({
     const settings = await rt.settings();
     const redact = await redactorFor(rt, redacting);
     const base = resolve2(rt.io.cwd, rt.globals.out ?? ARTIFACTS_DIR_NAME);
-    const dir = join9(base, bugId);
-    for (const p of [base, dir, join9(dir, "media")]) {
+    const dir = join11(base, bugId);
+    for (const p of [base, dir, join11(dir, "media")]) {
       const info = await lstat(p).catch(() => void 0);
       if (info?.isSymbolicLink()) {
         throw new CliError(
@@ -32061,7 +32592,7 @@ var pull = defineCommand({
       }
     }
     try {
-      await mkdir5(dir, { recursive: true, mode: 448 });
+      await mkdir6(dir, { recursive: true, mode: 448 });
       if (process.platform !== "win32") await chmod2(dir, 448);
     } catch (err) {
       throw new CliError("error", `Can't write to ${dir}: ${err.message}`, {
@@ -32083,10 +32614,10 @@ var pull = defineCommand({
         return [];
       })
     ]);
-    const files = [];
+    const files2 = [];
     const write = async (name, content, description, entries) => {
-      await writeFileAtomic(join9(dir, name), content, 384);
-      files.push({
+      await writeFileAtomic(join11(dir, name), content, 384);
+      files2.push({
         path: name,
         bytes: Buffer.byteLength(content),
         description,
@@ -32206,14 +32737,14 @@ ${redact.text(c.text)}
         const rel = `media/${item.name}`;
         try {
           rt.info(`Downloading ${item.kind}\u2026`);
-          const target2 = join9(dir, rel);
-          await mkdir5(join9(dir, "media"), { recursive: true, mode: 448 });
+          const target2 = join11(dir, rel);
+          await mkdir6(join11(dir, "media"), { recursive: true, mode: 448 });
           const bytes = await downloadToFile(url2, target2, {
             fetchImpl: rt.io.fetch,
             timeoutMs: Math.max(rt.timeoutMs, 12e4)
           });
           if (process.platform !== "win32") await chmod2(target2, 384).catch(() => void 0);
-          files.push({ path: rel, bytes, description: item.kind, redacted: false });
+          files2.push({ path: rel, bytes, description: item.kind, redacted: false });
         } catch (err) {
           partial2 = true;
           warnings.push(
@@ -32237,9 +32768,9 @@ ${redact.text(c.text)}
         description: "Machine index of everything here, with signals",
         redacted: redacting
       },
-      ...files
+      ...files2
     ];
-    const unredactedMedia = files.filter((f) => !f.redacted && f.path.startsWith("media/")).map((f) => f.path);
+    const unredactedMedia = files2.filter((f) => !f.redacted && f.path.startsWith("media/")).map((f) => f.path);
     const readme = renderReadme({
       bugId,
       title: bugJson.title,
@@ -32281,7 +32812,7 @@ ${redact.text(c.text)}
         "comments.md",
         "media/"
       ],
-      files: files.filter((f) => f.path !== "README.md"),
+      files: files2.filter((f) => f.path !== "README.md"),
       warnings: allWarnings
     };
     await write("manifest.json", `${JSON.stringify(manifest, null, 2)}
@@ -32289,25 +32820,25 @@ ${redact.text(c.text)}
     if (commentsError !== void 0)
       warnings.push(`Comments could not be loaded (${commentsError}); comments.md says so.`);
     const totalBytes = (await Promise.all(
-      files.map(
-        (f) => stat3(join9(dir, f.path)).then((s) => s.size).catch(() => f.bytes)
+      files2.map(
+        (f) => stat3(join11(dir, f.path)).then((s) => s.size).catch(() => f.bytes)
       )
     )).reduce((a, b2) => a + b2, 0);
     const relDir = relative(rt.io.cwd, dir) || dir;
     return {
-      data: { bugId, dir, files, totalBytes, signals, redacted: redacting },
+      data: { bugId, dir, files: files2, totalBytes, signals, redacted: redacting },
       warnings,
       exitCode: partial2 ? EXIT.partial : void 0,
       human: () => {
         const c = signals.counts;
         const lines = [
-          `Pulled ${bugId} \u2192 ${relDir} (${files.length} files, ${(totalBytes / 1024).toFixed(0)} KB)`,
+          `Pulled ${bugId} \u2192 ${relDir} (${files2.length} files, ${(totalBytes / 1024).toFixed(0)} KB)`,
           `  ${bugJson.title}`,
           `  ${plural2(c.console.error, "console error")} \xB7 ${plural2(c.network.failed, "failed request")} \xB7 ${plural2(c.steps, "step")} \xB7 ${plural2(commentRecords.length, "comment")}`
         ];
         signals.probableCauses.slice(0, 3).forEach((cause, i) => lines.push(`  ${i + 1}. ${cause}`));
         if (notice) lines.push(`  note: ${notice}`);
-        lines.push(`Start with ${join9(relDir, "README.md")}`);
+        lines.push(`Start with ${join11(relDir, "README.md")}`);
         return lines.join("\n");
       }
     };
@@ -32318,46 +32849,46 @@ var pullCommands = [pull];
 // src/commands/skills.ts
 import { createHash as createHash4 } from "crypto";
 import { existsSync } from "fs";
-import { readdir as readdir2, readFile as readFile5 } from "fs/promises";
-import { homedir as homedir3 } from "os";
-import { dirname as dirname5, join as join10, resolve as resolve3 } from "path";
+import { readdir as readdir3, readFile as readFile6 } from "fs/promises";
+import { homedir as homedir4 } from "os";
+import { dirname as dirname5, join as join12, resolve as resolve3 } from "path";
 import { fileURLToPath } from "url";
 var SKILL_TARGETS = ["claude-code", "cursor", "codex", "opencode"];
 function skillsSourceDir() {
   const here = dirname5(fileURLToPath(import.meta.url));
   for (const candidate of [resolve3(here, "../skills"), resolve3(here, "../../skills")]) {
-    if (existsSync(join10(candidate, "betterbugs-debug.md"))) return candidate;
+    if (existsSync(join12(candidate, "betterbugs-debug.md"))) return candidate;
   }
   throw new CliError("error", "The bundled skills folder is missing from this installation.", {
     hint: "Reinstall the CLI."
   });
 }
 async function availableSkills() {
-  const files = await readdir2(skillsSourceDir());
-  return files.filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, "")).sort();
+  const files2 = await readdir3(skillsSourceDir());
+  return files2.filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, "")).sort();
 }
 async function readSkill(name) {
   if (!/^[a-z0-9-]+$/.test(name) || !(await availableSkills()).includes(name)) {
     throw new CliError("not_found", `No skill named "${name}".`, { hint: "Run `betterbugs skills list`." });
   }
-  return readFile5(join10(skillsSourceDir(), `${name}.md`), "utf8");
+  return readFile6(join12(skillsSourceDir(), `${name}.md`), "utf8");
 }
 function skillDestination(target2, name, opts) {
   if (opts.dir) {
     const root = resolve3(opts.cwd, opts.dir);
-    if (!opts.perTarget) return join10(root, name, "SKILL.md");
-    return target2 === "cursor" ? join10(root, target2, `${name}.mdc`) : join10(root, target2, name, "SKILL.md");
+    if (!opts.perTarget) return join12(root, name, "SKILL.md");
+    return target2 === "cursor" ? join12(root, target2, `${name}.mdc`) : join12(root, target2, name, "SKILL.md");
   }
-  const home = homedir3();
+  const home = homedir4();
   switch (target2) {
     case "claude-code":
-      return opts.project ? join10(opts.cwd, ".claude", "skills", name, "SKILL.md") : join10(home, ".claude", "skills", name, "SKILL.md");
+      return opts.project ? join12(opts.cwd, ".claude", "skills", name, "SKILL.md") : join12(home, ".claude", "skills", name, "SKILL.md");
     case "cursor":
-      return opts.project ? join10(opts.cwd, ".cursor", "rules", `${name}.mdc`) : void 0;
+      return opts.project ? join12(opts.cwd, ".cursor", "rules", `${name}.mdc`) : void 0;
     case "codex":
-      return opts.project ? join10(opts.cwd, ".codex", "skills", name, "SKILL.md") : join10(home, ".codex", "skills", name, "SKILL.md");
+      return opts.project ? join12(opts.cwd, ".codex", "skills", name, "SKILL.md") : join12(home, ".codex", "skills", name, "SKILL.md");
     case "opencode":
-      return opts.project ? join10(opts.cwd, ".opencode", "skills", name, "SKILL.md") : join10(home, ".config", "opencode", "skills", name, "SKILL.md");
+      return opts.project ? join12(opts.cwd, ".opencode", "skills", name, "SKILL.md") : join12(home, ".config", "opencode", "skills", name, "SKILL.md");
   }
 }
 var MARKER = /<!-- betterbugs-skill v([^ ]+) sha256:([0-9a-f]{64}) -->\s*$/;
@@ -32384,7 +32915,7 @@ function withMarker(content) {
 }
 async function installedState(path2) {
   if (!await pathExists(path2)) return "fresh";
-  const text2 = await readFile5(path2, "utf8");
+  const text2 = await readFile6(path2, "utf8");
   const m = MARKER.exec(text2);
   if (!m) return "edited";
   const body = text2.slice(0, m.index).replace(/\n$/, "");
@@ -32543,7 +33074,7 @@ var install = defineCommand({
       }
       const content = withMarker(forTarget(p.target, await readSkill(p.skill)));
       const state = await installedState(p.path);
-      if (state === "unchanged" && await readFile5(p.path, "utf8") === content) {
+      if (state === "unchanged" && await readFile6(p.path, "utf8") === content) {
         data.push({ ...p, result: "unchanged" });
         continue;
       }
@@ -32568,7 +33099,7 @@ var install = defineCommand({
 var skillsCommands = [list3, get2, source, path, install];
 
 // src/commands/write.ts
-import { readFile as readFile6 } from "fs/promises";
+import { readFile as readFile7 } from "fs/promises";
 
 // src/artifacts/test-results.ts
 var stripAnsi = (s) => s.replace(/\x1b\[[0-9;]*m/g, "");
@@ -32619,9 +33150,9 @@ function playwright(json2) {
 }
 function jest(json2) {
   const failures = [];
-  const files = Array.isArray(json2.testResults) ? json2.testResults.filter(Boolean) : [];
+  const files2 = Array.isArray(json2.testResults) ? json2.testResults.filter(Boolean) : [];
   let suiteFailures = 0;
-  for (const file2 of files) {
+  for (const file2 of files2) {
     let fileAssertionFailed = false;
     for (const a of file2.assertionResults ?? []) {
       if (a?.status === "failed") {
@@ -32652,8 +33183,8 @@ function jest(json2) {
       message: json2.wasInterrupted ? "The run was interrupted." : `${Number(json2.numFailedTestSuites ?? 0)} failed / ${Number(json2.numRuntimeErrorTestSuites ?? 0)} errored test suites; success: ${String(json2.success)}`
     });
   }
-  const starts = files.map((f) => f.startTime).filter(Number.isFinite);
-  const ends = files.map((f) => f.endTime).filter(Number.isFinite);
+  const starts = files2.map((f) => f.startTime).filter(Number.isFinite);
+  const ends = files2.map((f) => f.endTime).filter(Number.isFinite);
   return {
     framework: "jest",
     status: runFailed ? "failed" : statusOf(passed, failed2),
@@ -33104,7 +33635,7 @@ var comment = defineCommand({
   async run(rt, [ref, rawText], opts) {
     let summary;
     if (opts.fromTestResult) {
-      const text3 = await readFile6(resolve4(rt.io.cwd, opts.fromTestResult), "utf8").catch(() => {
+      const text3 = await readFile7(resolve4(rt.io.cwd, opts.fromTestResult), "utf8").catch(() => {
         throw usageError(`Could not read ${opts.fromTestResult}.`);
       });
       summary = parseTestResults(text3);
@@ -33337,7 +33868,7 @@ var update = defineCommand({
     const meta3 = parseMeta(opts.meta);
     let description;
     if (opts.descriptionFile) {
-      description = opts.descriptionFile === "-" ? await readTextArg(rt, "-", "description") : await readFile6(resolve4(rt.io.cwd, opts.descriptionFile), "utf8");
+      description = opts.descriptionFile === "-" ? await readTextArg(rt, "-", "description") : await readFile7(resolve4(rt.io.cwd, opts.descriptionFile), "utf8");
     }
     const anything = opts.status || priority || opts.title || description !== void 0 || tags.add.length || tags.remove.length || assignees.add.length || assignees.remove.length || meta3.length;
     if (!anything)
@@ -33419,7 +33950,7 @@ var writeCommands = [comment, update];
 // src/commands/create.ts
 import { createHash as createHash5, randomUUID as randomUUID2 } from "crypto";
 import { openAsBlob } from "fs";
-import { readFile as readFile8, stat as stat5 } from "fs/promises";
+import { readFile as readFile9, stat as stat5 } from "fs/promises";
 import { basename as basename2, extname, resolve as resolve5 } from "path";
 
 // src/artifacts/evidence.ts
@@ -33454,9 +33985,9 @@ var LEVELS = {
   trace: "debug"
 };
 function consoleFromJson(raw) {
-  const list4 = Array.isArray(raw) ? raw : Array.isArray(raw?.console) ? raw.console : null;
-  if (!list4) throw usageError('The console file must be a JSON array of entries (or { "console": [...] }).');
-  return list4.filter((e) => Boolean(e) && typeof e === "object").map((e) => {
+  const list5 = Array.isArray(raw) ? raw : Array.isArray(raw?.console) ? raw.console : null;
+  if (!list5) throw usageError('The console file must be a JSON array of entries (or { "console": [...] }).');
+  return list5.filter((e) => Boolean(e) && typeof e === "object").map((e) => {
     const level = LEVELS[String(e.type ?? e.level ?? "log").toLowerCase()] ?? "log";
     const args = Array.isArray(e.args) ? e.args : [e.message ?? e.text ?? ""];
     const time3 = parseLogTime(e.timestamp ?? e.time ?? e.ts);
@@ -33475,27 +34006,27 @@ function networkFromHar(raw) {
   return entries.filter((e) => Boolean(e) && typeof e === "object").map((e) => harEntryToNetwork(e));
 }
 function harEntryToNetwork(e) {
-  const start = parseLogTime(e.startedDateTime);
+  const start2 = parseLogTime(e.startedDateTime);
   const duration3 = typeof e.time === "number" && e.time >= 0 ? e.time : void 0;
-  const status2 = e.response?.status;
+  const status3 = e.response?.status;
   let body = e.response?.content?.text;
   if (body && e.response?.content?.encoding === "base64") {
     const mime = e.response.content.mimeType ?? "";
     body = /json|text|xml|javascript/.test(mime) ? Buffer.from(body, "base64").toString("utf8") : void 0;
   }
-  const failed2 = status2 === void 0 || status2 === 0 || status2 === -1 || status2 >= 400;
+  const failed2 = status3 === void 0 || status3 === 0 || status3 === -1 || status3 >= 400;
   return {
     id: nextId("n"),
     url: e.request?.url ?? "",
     method: (e.request?.method ?? "GET").toUpperCase(),
-    statusCode: status2 !== void 0 && status2 > 0 ? String(status2) : "0",
+    statusCode: status3 !== void 0 && status3 > 0 ? String(status3) : "0",
     statusLine: e.response?.statusText,
     isError: failed2,
     error: e._error ?? e.response?._error,
     type: e._resourceType,
-    startTime: ms(start),
-    endTime: ms(start !== null && duration3 !== void 0 ? start + duration3 : void 0),
-    timestamp: ms(start),
+    startTime: ms(start2),
+    endTime: ms(start2 !== null && duration3 !== void 0 ? start2 + duration3 : void 0),
+    timestamp: ms(start2),
     requestHeaders: e.request?.headers ?? [],
     responseHeaders: e.response?.headers ?? [],
     requestBody: e.request?.postData?.text,
@@ -33526,8 +34057,8 @@ function trimEvidence(evidence, ranges) {
 }
 
 // src/artifacts/playwright.ts
-import { readdir as readdir3, readFile as readFile7, stat as stat4 } from "fs/promises";
-import { basename, join as join11 } from "path";
+import { readdir as readdir4, readFile as readFile8, stat as stat4 } from "fs/promises";
+import { basename, join as join13 } from "path";
 
 // src/artifacts/zip.ts
 import { inflateRawSync } from "zlib";
@@ -33588,9 +34119,9 @@ function readZipUnguarded(buf) {
             throw new CliError("validation", `${name} is too large to read (${size} bytes).`);
           if (localOffset + 30 > buf.length || buf.readUInt32LE(localOffset) !== LOCAL)
             throw new CliError("validation", `Corrupt ZIP entry ${name}.`);
-          const start = localOffset + 30 + buf.readUInt16LE(localOffset + 26) + buf.readUInt16LE(localOffset + 28);
-          if (start + compressed > buf.length) throw new CliError("validation", `Corrupt ZIP entry ${name}.`);
-          const data = buf.subarray(start, start + compressed);
+          const start2 = localOffset + 30 + buf.readUInt16LE(localOffset + 26) + buf.readUInt16LE(localOffset + 28);
+          if (start2 + compressed > buf.length) throw new CliError("validation", `Corrupt ZIP entry ${name}.`);
+          const data = buf.subarray(start2, start2 + compressed);
           const budget = Math.min(MAX_ENTRY_BYTES, MAX_TOTAL_BYTES - totalRead);
           if (budget <= 0) throw new CliError("validation", "The ZIP archive is too large to read.");
           let out;
@@ -33766,10 +34297,10 @@ function parseTrace(zip) {
   };
 }
 async function readPlaywrightDir(dir) {
-  let files;
+  let files2;
   try {
     if (!(await stat4(dir)).isDirectory()) throw new Error("not a directory");
-    files = await readdir3(dir);
+    files2 = await readdir4(dir);
   } catch {
     throw new CliError("usage", `${dir} is not a Playwright test-results folder.`, {
       hint: "Pass the folder of one failed test, e.g. test-results/checkout-failure-chromium/."
@@ -33778,19 +34309,19 @@ async function readPlaywrightDir(dir) {
   const result = {
     dir,
     testName: basename(dir).replace(/-(chromium|firefox|webkit|chrome|msedge)(-retry\d+)?$/i, "").replace(/[-_]+/g, " ").trim(),
-    screenshots: files.filter((f) => /^test-failed-\d+\.png$/i.test(f) || /\.png$/i.test(f)).sort().map((f) => join11(dir, f)),
+    screenshots: files2.filter((f) => /^test-failed-\d+\.png$/i.test(f) || /\.png$/i.test(f)).sort().map((f) => join13(dir, f)),
     console: [],
     network: [],
     steps: []
   };
-  const video = files.find((f) => /\.webm$/i.test(f));
-  if (video) result.video = join11(dir, video);
-  if (files.includes("error-context.md"))
-    result.errorContext = stripAnsi2(await readFile7(join11(dir, "error-context.md"), "utf8"));
-  const trace = files.find((f) => /^trace.*\.zip$/i.test(f));
+  const video = files2.find((f) => /\.webm$/i.test(f));
+  if (video) result.video = join13(dir, video);
+  if (files2.includes("error-context.md"))
+    result.errorContext = stripAnsi2(await readFile8(join13(dir, "error-context.md"), "utf8"));
+  const trace = files2.find((f) => /^trace.*\.zip$/i.test(f));
   if (trace) {
-    result.trace = join11(dir, trace);
-    Object.assign(result, parseTrace(readZip(await readFile7(result.trace))));
+    result.trace = join13(dir, trace);
+    Object.assign(result, parseTrace(readZip(await readFile8(result.trace))));
   }
   if (!result.video && !result.screenshots.length && !result.trace) {
     throw new CliError("usage", `${dir} has no video, screenshot or trace.zip.`, {
@@ -34183,7 +34714,7 @@ function annotatePng(png, annotations) {
 // src/redact/evidence.ts
 function redactEvidence(evidence, r) {
   if (!r.enabled) return evidence;
-  const headers2 = (list4) => Array.isArray(list4) ? list4.filter((h) => Boolean(h) && typeof h === "object").map((h) => ({ name: h.name, value: r.header(String(h.name ?? ""), String(h.value ?? "")) })) : list4 && typeof list4 === "object" ? Object.fromEntries(Object.entries(list4).map(([k, v]) => [k, r.header(k, String(v ?? ""))])) : list4;
+  const headers2 = (list5) => Array.isArray(list5) ? list5.filter((h) => Boolean(h) && typeof h === "object").map((h) => ({ name: h.name, value: r.header(String(h.name ?? ""), String(h.value ?? "")) })) : list5 && typeof list5 === "object" ? Object.fromEntries(Object.entries(list5).map(([k, v]) => [k, r.header(k, String(v ?? ""))])) : list5;
   const body = (value) => value === void 0 || value === null || value === "" ? value : bodyText(value, r, Infinity);
   const scrub = (value) => urlPass(r.value(value, { deep: true }));
   const urlPass = (value, depth = 0) => {
@@ -34284,7 +34815,7 @@ async function uploadLocal(rt, api, bugId, file2, target2) {
   );
 }
 async function readJsonFile2(rt, path2, what) {
-  const text2 = path2 === "-" ? await readTextArg(rt, "-", what) : await readFile8(resolve5(rt.io.cwd, path2), "utf8").catch(() => {
+  const text2 = path2 === "-" ? await readTextArg(rt, "-", what) : await readFile9(resolve5(rt.io.cwd, path2), "utf8").catch(() => {
     throw usageError(`${what} "${path2}" could not be read.`);
   });
   try {
@@ -34301,12 +34832,12 @@ function parseTrim(value) {
   };
   const ranges = value.split(",").map((r) => {
     const [a, b] = r.split("-");
-    const start = toSeconds(a ?? "");
+    const start2 = toSeconds(a ?? "");
     const end = toSeconds(b ?? "");
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+    if (!Number.isFinite(start2) || !Number.isFinite(end) || end <= start2) {
       throw usageError(`--trim "${r.trim()}" must be start-end in seconds or m:ss, e.g. 5-42 or 0:05-0:42.`);
     }
-    return { start, end };
+    return { start: start2, end };
   });
   if (ranges.length > 50) throw usageError("--trim accepts at most 50 ranges.");
   return ranges.sort((x, y) => x.start - y.start);
@@ -34379,7 +34910,7 @@ function assertUrl(url2) {
 async function readDescriptionFile(rt, path2) {
   if (path2 === "-") return readTextArg(rt, "-", "description");
   try {
-    return await readFile8(resolve5(rt.io.cwd, path2), "utf8");
+    return await readFile9(resolve5(rt.io.cwd, path2), "utf8");
   } catch {
     throw usageError(`--description-file "${path2}" does not exist or can't be read.`);
   }
@@ -34558,9 +35089,9 @@ var createBug = defineCommand({
     const url2 = opts.url ?? payload.url ?? pw?.pageUrl;
     if (url2) assertUrl(url2);
     const priority = opts.priority ?? opts.severity ?? payload.priority;
-    const status2 = opts.status ?? payload.status;
+    const status3 = opts.status ?? payload.status;
     const apiPriority = priority ? priorityToApi(priority) : void 0;
-    const apiStatus = status2 ? statusToApi(status2) : void 0;
+    const apiStatus = status3 ? statusToApi(status3) : void 0;
     const metaPairs = parseMeta(opts.meta);
     const payloadMeta = Array.isArray(payload.metadata) ? payload.metadata.map((m) => ({ title: String(m.title), value: m.value })) : Object.entries(payload.metadata ?? {}).map(([title2, value]) => ({ title: title2, value }));
     const consoleEntries = [...pw?.console ?? []];
@@ -34593,7 +35124,7 @@ var createBug = defineCommand({
         throw usageError("--annotations needs a screenshot.", "Add --screenshot <file.png>.");
       const raw = await readJsonFile2(rt, String(opts.annotations), "Annotations file");
       const annotations = parseAnnotations(raw, String(opts.annotations));
-      annotated = annotatePng(await readFile8(screenshots[0].path), annotations);
+      annotated = annotatePng(await readFile9(screenshots[0].path), annotations);
     }
     const videoPath = opts.video ?? payload.video ?? pw?.video;
     const video = videoPath ? await localFile(rt, videoPath, "Video") : void 0;
@@ -34640,7 +35171,7 @@ var createBug = defineCommand({
             `Attachment "${file2.name}" is too large to redact (over ${MAX_REDACTED_ATTACHMENT_BYTES / 1024 / 1024} MB).`,
             "Trim it, or pass --no-redact to upload it as it is."
           );
-        const text2 = await readFile8(file2.path, "utf8");
+        const text2 = await readFile9(file2.path, "utf8");
         redactedAttachments.set(file2, Buffer.from(redactAttachmentText(file2.name, text2, redactor)));
       }
     }
@@ -34856,19 +35387,19 @@ var attach = defineCommand({
   output: "{ id, attached[], total }",
   phase: 2,
   async run(rt, [ref, ...paths]) {
-    const files = await Promise.all(paths.map((p) => localFile(rt, p, "File")));
+    const files2 = await Promise.all(paths.map((p) => localFile(rt, p, "File")));
     const b = await rt.resolveBug(ref);
     const api = await rt.api();
     const keys = [];
     const target2 = { ws: b.workspaceId, project: b.projectId };
-    for (const file2 of files) keys.push(await uploadLocal(rt, api, b.bugId, file2, target2));
+    for (const file2 of files2) keys.push(await uploadLocal(rt, api, b.bugId, file2, target2));
     const fresh = await api.getBug(b.workspaceId, b.projectId, b.bugId).catch(() => b.bug);
     const existing = fresh.attachments ?? b.bug.attachments ?? [];
     const all = [...existing, ...keys.filter((k) => !existing.includes(k))];
     await api.updateAttachments(b.workspaceId, b.projectId, b.bugId, all);
     return {
-      data: { id: b.bugId, attached: files.map((f) => f.name), total: all.length },
-      human: `Attached ${plural2(files.length, "file")} to ${b.bugId} (${all.length} total).`
+      data: { id: b.bugId, attached: files2.map((f) => f.name), total: all.length },
+      human: `Attached ${plural2(files2.length, "file")} to ${b.bugId} (${all.length} total).`
     };
   }
 });
@@ -35528,8 +36059,8 @@ function isOAuthJwt(token2) {
     return false;
   }
 }
-function inviteRows(list4) {
-  return (list4 ?? []).map((u) => ({
+function inviteRows(list5) {
+  return (list5 ?? []).map((u) => ({
     inviteId: u.isCreator ? null : u.id ?? null,
     email: u.userEmail ?? null,
     name: u.userName ?? null,
@@ -35563,7 +36094,7 @@ var shareBug = defineCommand({
   async run(rt, [ref], opts) {
     const b = await rt.resolveBug(ref);
     const api = await rt.api();
-    let list4 = b.bug.invitedUsers;
+    let list5 = b.bug.invitedUsers;
     const emails2 = splitList(opts.email);
     for (const email3 of emails2) {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email3)) throw usageError(`"${email3}" is not an email address.`);
@@ -35572,14 +36103,14 @@ var shareBug = defineCommand({
       throw usageError("Not shared.", "Pass --yes to confirm in a non-interactive shell.");
     }
     for (const email3 of emails2) {
-      list4 = await api.inviteToBug(b.workspaceId, b.projectId, b.bugId, email3.toLowerCase(), opts.duration);
+      list5 = await api.inviteToBug(b.workspaceId, b.projectId, b.bugId, email3.toLowerCase(), opts.duration);
     }
-    if (opts.resend) list4 = await api.resendBugInvite(b.workspaceId, b.projectId, b.bugId, opts.resend);
+    if (opts.resend) list5 = await api.resendBugInvite(b.workspaceId, b.projectId, b.bugId, opts.resend);
     if (opts.revoke) {
       if (!await rt.confirm(`Revoke invite ${opts.revoke}?`)) throw usageError("Not revoked.");
-      list4 = await api.revokeBugInvite(b.workspaceId, b.projectId, b.bugId, opts.revoke);
+      list5 = await api.revokeBugInvite(b.workspaceId, b.projectId, b.bugId, opts.revoke);
     }
-    const data = inviteRows(list4);
+    const data = inviteRows(list5);
     const action = emails2.length ? `Shared with ${emails2.join(", ")}. ` : opts.resend ? "Invite resent. " : opts.revoke ? "Invite revoked. " : "";
     return {
       data,
@@ -36035,14 +36566,14 @@ var tokenCommands = [
 ];
 
 // src/commands/frames.ts
-import { mkdir as mkdir6 } from "fs/promises";
-import { join as join12, resolve as resolve6 } from "path";
+import { mkdir as mkdir7 } from "fs/promises";
+import { join as join14, resolve as resolve6 } from "path";
 
 // src/core/ffmpeg.ts
-import { execFile as execFile5 } from "child_process";
+import { execFile as execFile6 } from "child_process";
 function runTool(tool, args, timeoutMs = 3e5) {
-  return new Promise((resolve10, reject) => {
-    execFile5(
+  return new Promise((resolve12, reject) => {
+    execFile6(
       tool,
       args,
       { windowsHide: true, timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 },
@@ -36064,7 +36595,7 @@ function runTool(tool, args, timeoutMs = 3e5) {
           );
           return;
         }
-        resolve10(String(stdout));
+        resolve12(String(stdout));
       }
     );
   });
@@ -36138,9 +36669,9 @@ var getFrames = defineCommand({
         hint: "Use `betterbugs get screenshots` for screenshot bugs."
       });
     const settings = await rt.settings();
-    const outDir = resolve6(rt.io.cwd, rt.globals.out ?? join12(ARTIFACTS_DIR_NAME, bugId, "frames"));
-    await mkdir6(outDir, { recursive: true });
-    const pulled = join12(
+    const outDir = resolve6(rt.io.cwd, rt.globals.out ?? join14(ARTIFACTS_DIR_NAME, bugId, "frames"));
+    await mkdir7(outDir, { recursive: true });
+    const pulled = join14(
       rt.io.cwd,
       ARTIFACTS_DIR_NAME,
       bugId,
@@ -36149,7 +36680,7 @@ var getFrames = defineCommand({
     );
     let video = pulled;
     if (!await pathExists(pulled)) {
-      video = join12(outDir, `recording-${bugId}${extensionOf(key, ".webm")}`);
+      video = join14(outDir, `recording-${bugId}${extensionOf(key, ".webm")}`);
       if (!await pathExists(video)) {
         rt.info("Downloading the recording\u2026");
         await downloadToFile(mediaUrl(key, settings), video, {
@@ -36161,7 +36692,7 @@ var getFrames = defineCommand({
     const durationMs = Math.round(await videoDurationSeconds(video) * 1e3);
     const frame = async (ms2) => {
       const t = Math.min(Math.max(0, ms2), Math.max(0, durationMs - 50));
-      const path3 = join12(outDir, `frame-${String(t).padStart(7, "0")}ms.png`);
+      const path3 = join14(outDir, `frame-${String(t).padStart(7, "0")}ms.png`);
       await runTool("ffmpeg", [
         "-v",
         "error",
@@ -36198,7 +36729,7 @@ var getFrames = defineCommand({
       index: i,
       atMs: Math.round(durationMs * (i + 0.5) / 12)
     }));
-    const path2 = join12(outDir, "overview.png");
+    const path2 = join14(outDir, "overview.png");
     const fps = 12 / Math.max(durationMs / 1e3, 0.5);
     await runTool("ffmpeg", [
       "-v",
@@ -36293,10 +36824,10 @@ var exportBugs = defineCommand({
         stoppedBy = err;
         break;
       }
-      const list4 = listOf(res2);
-      rows.push(...withinCreatedRange(list4.map(bugRow), createdRange));
+      const list5 = listOf(res2);
+      rows.push(...withinCreatedRange(list5.map(bugRow), createdRange));
       if (typeof res2.total === "number" && !res2.isTotalCapped) matchedTotal ??= res2.total;
-      if (!res2.hasMany || !list4.length) break;
+      if (!res2.hasMany || !list5.length) break;
       if (rows.length >= max) {
         moreMatched = true;
         break;
@@ -36308,7 +36839,7 @@ var exportBugs = defineCommand({
         moreMatched = true;
         break;
       } else {
-        skip += list4.length;
+        skip += list5.length;
       }
       if (!rt.globals.quiet) rt.io.stderr(`\rExported ${rows.length}\u2026`);
     }
@@ -36378,7 +36909,7 @@ async function listPage(rt, load) {
 var exportCommands = [exportBugs];
 
 // src/commands/ai.ts
-import { readFile as readFile9 } from "fs/promises";
+import { readFile as readFile10 } from "fs/promises";
 import { basename as basename3, extname as extname2, resolve as resolve8 } from "path";
 var ID_ARG2 = { name: "id", description: "Bug id (or URL)", required: true };
 function parseAiJson(value) {
@@ -36534,10 +37065,10 @@ var generateSteps = defineCommand({
       const project = await rt.resolveProject(ws);
       if (opts.fromImage) {
         if (extname2(opts.fromImage).toLowerCase() !== ".png") throw usageError("--from-image must be a PNG.");
-        const data2 = await readFile9(resolve8(rt.io.cwd, opts.fromImage));
+        const data2 = await readFile10(resolve8(rt.io.cwd, opts.fromImage));
         raw = await api.aiStepsFromImage(ws.id, project.id, { name: basename3(opts.fromImage), data: data2 });
       } else {
-        const data2 = await readFile9(resolve8(rt.io.cwd, opts.fromVideo));
+        const data2 = await readFile10(resolve8(rt.io.cwd, opts.fromVideo));
         rt.info("Analysing the video (this can take a minute)\u2026");
         const analysis = await api.analyzeVideo(ws.id, project.id, {
           name: basename3(opts.fromVideo),
@@ -36727,7 +37258,7 @@ var analyzeVideo = defineCommand({
   phase: 3,
   async run(rt, [file2]) {
     const path2 = resolve8(rt.io.cwd, file2);
-    const data = await readFile9(path2).catch(() => {
+    const data = await readFile10(path2).catch(() => {
       throw usageError(`Could not read ${file2}.`);
     });
     if (data.length > 100 * 1024 * 1024) throw usageError("Videos must be 100 MB or smaller.");
@@ -36774,17 +37305,17 @@ async function localChapters(rt, b, redact) {
     ...[...entriesOf(ev.steps), ...entriesOf(ev.console)].map((e) => parseLogTime(e.timestamp) ?? Infinity),
     ...entriesOf(ev.network).map((n) => networkTime(n) ?? Infinity)
   );
-  const start = candidates.find((c) => c !== null) ?? (Number.isFinite(earliest) ? earliest : null);
-  if (start === null) throw new CliError("not_found", "This bug has no timeline to build chapters from.");
+  const start2 = candidates.find((c) => c !== null) ?? (Number.isFinite(earliest) ? earliest : null);
+  if (start2 === null) throw new CliError("not_found", "This bug has no timeline to build chapters from.");
   const chapters = [];
   for (const s of stepRecords(byTime(entriesOf(ev.steps)), redact)) {
     if (s.type === "navigate" && s.time)
-      chapters.push({ atMs: Date.parse(s.time) - start, kind: "page", title: s.action });
+      chapters.push({ atMs: Date.parse(s.time) - start2, kind: "page", title: s.action });
   }
   const firstError = byTime(entriesOf(ev.console).filter((c) => consoleLevel(c) === "error"))[0];
   if (firstError) {
     chapters.push({
-      atMs: (parseLogTime(firstError.timestamp) ?? start) - start,
+      atMs: (parseLogTime(firstError.timestamp) ?? start2) - start2,
       kind: "console_error",
       title: `Console error: ${consoleRecord(firstError, redact).message.slice(0, 120)}`
     });
@@ -36793,7 +37324,7 @@ async function localChapters(rt, b, redact) {
   if (firstFailed) {
     const r = networkRecord(firstFailed, redact);
     chapters.push({
-      atMs: (networkTime(firstFailed) ?? start) - start,
+      atMs: (networkTime(firstFailed) ?? start2) - start2,
       kind: "request_failed",
       title: `${r.method} ${r.url} \u2192 ${r.status || "no response"}`
     });
@@ -37336,8 +37867,8 @@ var completion = defineCommand({
 var completionCommands = [completion];
 
 // src/commands/check.ts
-import { execFile as execFile6 } from "child_process";
-import { readFile as readFile10 } from "fs/promises";
+import { execFile as execFile7 } from "child_process";
+import { readFile as readFile11 } from "fs/promises";
 import { isAbsolute, resolve as resolve9 } from "path";
 var SCISSORS = /^# -+ >8 -+$/m;
 function findBugRefs(message, appHosts = []) {
@@ -37384,7 +37915,7 @@ var checkCommitMsg = defineCommand({
     const path2 = isAbsolute(file2) ? file2 : resolve9(rt.io.cwd, file2);
     let message;
     try {
-      message = await readFile10(path2, "utf8");
+      message = await readFile11(path2, "utf8");
     } catch {
       throw usageError(
         `Can't read the commit message file "${file2}".`,
@@ -37458,7 +37989,7 @@ var checkCommitMsg = defineCommand({
 });
 function stagedFiles(cwd) {
   return new Promise((resolvePromise, reject) => {
-    execFile6(
+    execFile7(
       "git",
       // Added, copied, modified or renamed only: a staged deletion (the
       // recommended `git rm -r --cached .betterbugs`) removes evidence.
@@ -37494,10 +38025,10 @@ var checkArtifacts = defineCommand({
   output: "{ checked, offending[] }",
   examples: ["betterbugs check artifacts"],
   phase: 5,
-  async run(rt, files) {
-    const list4 = files.length ? files : await stagedFiles(rt.io.cwd);
+  async run(rt, files2) {
+    const list5 = files2.length ? files2 : await stagedFiles(rt.io.cwd);
     const marker = new RegExp(`(^|[\\\\/])${ARTIFACTS_DIR_NAME.replace(/\./g, "\\.")}[\\\\/]`);
-    const offending = list4.filter((f) => marker.test(f));
+    const offending = list5.filter((f) => marker.test(f));
     if (offending.length) {
       const shown = offending.slice(0, 10).join(", ") + (offending.length > 10 ? ", \u2026" : "");
       throw new CliError(
@@ -37510,8 +38041,8 @@ var checkArtifacts = defineCommand({
       );
     }
     return {
-      data: { checked: list4.length, offending: [] },
-      human: `No pulled bug evidence staged (${list4.length} file${list4.length === 1 ? "" : "s"} checked).`
+      data: { checked: list5.length, offending: [] },
+      human: `No pulled bug evidence staged (${list5.length} file${list5.length === 1 ? "" : "s"} checked).`
     };
   }
 });
@@ -37775,9 +38306,9 @@ var listInvitations = defineCommand({
   }
 });
 async function findInvitation(rt, ref) {
-  const list4 = await invitations(rt);
+  const list5 = await invitations(rt);
   const needle = ref.trim().toLowerCase();
-  const match = list4.find((i) => i.workspaceId === ref.trim() || i.name?.toLowerCase() === needle);
+  const match = list5.find((i) => i.workspaceId === ref.trim() || i.name?.toLowerCase() === needle);
   if (match) return match;
   if (OBJECT_ID2.test(ref.trim())) return { workspaceId: ref.trim(), name: void 0 };
   throw new CliError("not_found", `No pending invitation from "${ref}".`, {
@@ -37820,7 +38351,7 @@ var declineInvitation = defineCommand({
     return { data, human: `Declined the invitation to ${data.name ?? data.workspaceId}.` };
   }
 });
-var join13 = defineCommand({
+var join15 = defineCommand({
   path: ["join"],
   summary: "Join a workspace or project with an invite link",
   args: [
@@ -37980,7 +38511,7 @@ var accountCommands = [
   listInvitations,
   acceptInvitation,
   declineInvitation,
-  join13,
+  join15,
   leaveWorkspace,
   leaveProject,
   deleteAccount,
@@ -38571,8 +39102,8 @@ function sameSite(a, b) {
   return host(a) === host(b);
 }
 async function findDomain(rt, ws, ref) {
-  const list4 = await (await rt.api()).listDomains(ws);
-  const match = list4.find((d) => d.id === ref) ?? list4.find((d) => sameSite(d.url, ref));
+  const list5 = await (await rt.api()).listDomains(ws);
+  const match = list5.find((d) => d.id === ref) ?? list5.find((d) => sameSite(d.url, ref));
   if (!match)
     throw new CliError("not_found", `No domain "${ref}" in this workspace.`, {
       hint: "Run `betterbugs list domains`."
@@ -38856,17 +39387,17 @@ var inviteMember = defineCommand({
   examples: ["betterbugs invite member dev@acme.com qa@acme.com --role member"],
   phase: 6,
   async run(rt, emails2, opts) {
-    const list4 = [...new Set(splitList(emails2).map((e) => e.toLowerCase()))];
-    const bad = list4.find((e) => !EMAIL2.test(e));
+    const list5 = [...new Set(splitList(emails2).map((e) => e.toLowerCase()))];
+    const bad = list5.find((e) => !EMAIL2.test(e));
     if (bad) throw usageError(`"${bad}" is not an email address.`);
-    if (list4.length > 10) throw usageError("bb-api invites at most 10 people at once.");
+    if (list5.length > 10) throw usageError("bb-api invites at most 10 people at once.");
     const role = roleToApi(opts.role ?? "member");
     const ws = await rt.resolveWorkspace();
     const res2 = await (await rt.api()).inviteMembers(
       ws.id,
-      list4.map((email3) => ({ email: email3, role }))
+      list5.map((email3) => ({ email: email3, role }))
     );
-    const data = list4.map((email3) => {
+    const data = list5.map((email3) => {
       const message = res2.errors?.[email3] ?? "Invitation Sent.";
       return { email: email3, invited: /invitation sent/i.test(message), message };
     });
@@ -39146,7 +39677,7 @@ var memberCommands = [
 ];
 
 // src/commands/projects.ts
-import { readFile as readFile11 } from "fs/promises";
+import { readFile as readFile12 } from "fs/promises";
 var PROJECT_ARG = { name: "project", description: "Project id or name (default: the current one)" };
 var PRIVACY = ["public", "private"];
 async function target(rt, ref) {
@@ -39450,7 +39981,7 @@ var previewResolutionEmail = defineCommand({
   output: "{ sent, to }",
   phase: 6,
   async run(rt, [ref], opts) {
-    const body = opts.bodyFile ? await readFile11(String(opts.bodyFile), "utf8") : void 0;
+    const body = opts.bodyFile ? await readFile12(String(opts.bodyFile), "utf8") : void 0;
     const { ws, project, api } = await target(rt, ref);
     const res2 = await api.previewResolutionEmail(ws.id, project.id, {
       ...opts.subject ? { subject: String(opts.subject) } : {},
@@ -40309,7 +40840,7 @@ var sendGuide = defineCommand({
 var recordingLinkCommands = [listLinks, getLink, createLink, updateLink, deleteLinks, sendGuide];
 
 // src/commands/integrations.ts
-import { readFile as readFile12 } from "fs/promises";
+import { readFile as readFile13 } from "fs/promises";
 async function lookupScope(rt) {
   const ws = await rt.resolveWorkspace();
   try {
@@ -40765,7 +41296,7 @@ var push = defineCommand({
     const tool = findTool(opts.to);
     if (!tool.push) throw usageError(`${tool.label} is a log source; nothing can be pushed to it.`);
     checkFlagsApply(tool, opts, PUSH_FLAG_KEYS);
-    const description = opts.descriptionFile ? await readFile12(String(opts.descriptionFile), "utf8") : void 0;
+    const description = opts.descriptionFile ? await readFile13(String(opts.descriptionFile), "utf8") : void 0;
     const { bugId, workspaceId, projectId } = await rt.resolveBug(ref);
     const api = await rt.api();
     const bug = await api.getBug(workspaceId, projectId, bugId);
@@ -41326,7 +41857,7 @@ var rotateSecret = defineCommand({
 var oauthAppCommands = [listApps, getApp, createApp, updateApp, deleteApp, rotateSecret];
 
 // src/commands/webhooks.ts
-import { readFile as readFile13 } from "fs/promises";
+import { readFile as readFile14 } from "fs/promises";
 function webhookRow(w) {
   const projectIds2 = w.projectIds?.length ? w.projectIds : w.projectId ? [w.projectId] : [];
   return {
@@ -41403,7 +41934,7 @@ async function headers(rt, values) {
     if (h.source === "inline") out[h.name] = h.value;
     else if (h.source === "file") {
       try {
-        out[h.name] = (await readFile13(h.value, "utf8")).replace(/\r?\n$/, "");
+        out[h.name] = (await readFile14(h.value, "utf8")).replace(/\r?\n$/, "");
       } catch (err) {
         throw usageError(`Can't read the ${h.name} header value from ${h.value}: ${err.message}`);
       }
@@ -42317,10 +42848,10 @@ var updateBillingProfile = defineCommand({
 });
 var EMAIL3 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function emails(values) {
-  const list4 = [...new Set(splitList(values).map((e) => e.toLowerCase()))];
-  const bad = list4.find((e) => !EMAIL3.test(e));
+  const list5 = [...new Set(splitList(values).map((e) => e.toLowerCase()))];
+  const bad = list5.find((e) => !EMAIL3.test(e));
   if (bad) throw usageError(`"${bad}" is not an email address.`);
-  return list4;
+  return list5;
 }
 var listBillingEmails = defineCommand({
   path: ["list", "billing-emails"],
@@ -42343,11 +42874,11 @@ var addBillingEmail = defineCommand({
   output: "[email] (all billing emails)",
   phase: 8,
   async run(rt, refs) {
-    const list4 = emails(refs);
+    const list5 = emails(refs);
     const ws = await rt.resolveWorkspace();
-    const res2 = await (await rt.api()).addBillingEmails(ws.id, list4);
-    const data = res2.billingEmails ?? list4;
-    return { data, human: `Invoices also go to ${list4.join(", ")}.` };
+    const res2 = await (await rt.api()).addBillingEmails(ws.id, list5);
+    const data = res2.billingEmails ?? list5;
+    return { data, human: `Invoices also go to ${list5.join(", ")}.` };
   }
 });
 var removeBillingEmail = defineCommand({
@@ -42358,10 +42889,10 @@ var removeBillingEmail = defineCommand({
   output: "[email] (remaining billing emails)",
   phase: 8,
   async run(rt, refs) {
-    const list4 = emails(refs);
+    const list5 = emails(refs);
     const ws = await rt.resolveWorkspace();
-    const res2 = await (await rt.api()).removeBillingEmails(ws.id, list4);
-    return { data: res2.billingEmails ?? [], human: `Removed ${list4.join(", ")}.` };
+    const res2 = await (await rt.api()).removeBillingEmails(ws.id, list5);
+    return { data: res2.billingEmails ?? [], human: `Removed ${list5.join(", ")}.` };
   }
 });
 var getBusiness = defineCommand({
@@ -42452,6 +42983,2498 @@ var billingCommands = [
   redeemPrimeClub
 ];
 
+// src/commands/record.ts
+import { mkdir as mkdir9, writeFile as writeFile5 } from "fs/promises";
+import { resolve as resolve11 } from "path";
+
+// src/recorder/capture.ts
+import { copyFile, rm as rm7, stat as stat6, writeFile as writeFile3 } from "fs/promises";
+import { join as join18 } from "path";
+
+// src/recorder/events.ts
+function remoteValue(o) {
+  if (!o || typeof o !== "object") return o;
+  if ("value" in o) return o.value;
+  if (o.unserializableValue) return o.unserializableValue;
+  if (o.preview?.properties) {
+    const props = o.preview.properties;
+    if (o.subtype === "array") return props.map((p) => p.value);
+    return Object.fromEntries(props.map((p) => [p.name, p.value]));
+  }
+  return o.description ?? o.type;
+}
+var CONSOLE_TYPES = {
+  log: "log",
+  info: "info",
+  warning: "warn",
+  error: "error",
+  assert: "error",
+  debug: "debug",
+  trace: "debug",
+  verbose: "debug"
+};
+function consoleFromApiCall(p, pageUrl) {
+  return {
+    type: CONSOLE_TYPES[p.type] ?? "log",
+    args: Array.isArray(p.args) ? p.args.map(remoteValue) : [],
+    timestamp: typeof p.timestamp === "number" ? p.timestamp : Date.now(),
+    url: p.stackTrace?.callFrames?.[0]?.url || pageUrl
+  };
+}
+function consoleFromException(p, pageUrl) {
+  const d = p.exceptionDetails ?? {};
+  const message = d.exception?.description ?? d.text ?? "Uncaught exception";
+  return {
+    type: "error",
+    args: [String(message)],
+    timestamp: typeof p.timestamp === "number" ? p.timestamp : Date.now(),
+    url: d.url || pageUrl
+  };
+}
+function consoleFromLogEntry(p, pageUrl) {
+  const e = p.entry ?? {};
+  if (e.source === "console-api") return void 0;
+  return {
+    type: CONSOLE_TYPES[e.level] ?? "log",
+    args: [String(e.text ?? "")],
+    timestamp: typeof e.timestamp === "number" ? e.timestamp : Date.now(),
+    url: e.url || pageUrl
+  };
+}
+function toConsoleEntries(raw) {
+  return consoleFromJson(raw);
+}
+var MAX_BODY_BYTES2 = 256 * 1024;
+var TEXTUAL = /json|xml|text\/plain|text\/csv|x-www-form-urlencoded|graphql/i;
+var headerList2 = (h) => Object.entries(h ?? {}).map(([name, value]) => ({ name, value: String(value) }));
+var NetworkTracker = class {
+  constructor(max = 5e3) {
+    this.max = max;
+  }
+  open = /* @__PURE__ */ new Map();
+  done = [];
+  dropped = 0;
+  get size() {
+    return this.done.length + this.open.size;
+  }
+  onRequestWillBeSent(p, sessionId = "") {
+    const url2 = String(p.request?.url ?? "");
+    if (!url2 || url2.startsWith("data:") || url2.startsWith("blob:") || url2.startsWith("chrome-extension:"))
+      return;
+    const key = `${sessionId}:${p.requestId}`;
+    const previous = this.open.get(key);
+    if (previous && p.redirectResponse) {
+      this.applyResponse(previous, p.redirectResponse);
+      previous.endTs = p.timestamp;
+      this.complete(previous);
+    }
+    if (this.size >= this.max) {
+      this.dropped++;
+      return;
+    }
+    this.open.set(key, {
+      key,
+      url: url2,
+      method: String(p.request?.method ?? "GET"),
+      requestHeaders: p.request?.headers ?? {},
+      postData: typeof p.request?.postData === "string" ? p.request.postData : void 0,
+      type: p.type,
+      wallMs: typeof p.wallTime === "number" ? p.wallTime * 1e3 : Date.now(),
+      startTs: typeof p.timestamp === "number" ? p.timestamp : 0
+    });
+  }
+  onResponseReceived(p, sessionId = "") {
+    const req = this.open.get(`${sessionId}:${p.requestId}`);
+    if (req) this.applyResponse(req, p.response ?? {});
+  }
+  /** Returns the request when its body is worth fetching (XHR/fetch, textual, small). */
+  onLoadingFinished(p, sessionId = "") {
+    const req = this.open.get(`${sessionId}:${p.requestId}`);
+    if (!req) return void 0;
+    req.endTs = p.timestamp;
+    const wantsBody = (req.type === "XHR" || req.type === "Fetch") && TEXTUAL.test(req.mimeType ?? "") && (typeof p.encodedDataLength !== "number" || p.encodedDataLength <= MAX_BODY_BYTES2);
+    if (wantsBody) return { key: req.key, requestId: String(p.requestId) };
+    this.complete(req);
+    return void 0;
+  }
+  /** Network.getResponseBody result (or undefined when the body was gone). */
+  setBody(key, result) {
+    const req = this.open.get(key);
+    if (!req) return;
+    if (result?.body !== void 0) {
+      const text2 = result.base64Encoded ? Buffer.from(result.body, "base64").toString("utf8") : result.body;
+      req.body = text2.length > MAX_BODY_BYTES2 ? text2.slice(0, MAX_BODY_BYTES2) : text2;
+    }
+    this.complete(req);
+  }
+  onLoadingFailed(p, sessionId = "") {
+    const req = this.open.get(`${sessionId}:${p.requestId}`);
+    if (!req) return;
+    req.endTs = p.timestamp;
+    req.error = p.canceled ? "canceled" : String(p.errorText ?? "failed");
+    if (p.blockedReason) req.error += ` (blocked: ${p.blockedReason})`;
+    this.complete(req);
+  }
+  /** Everything captured; requests still open at stop are kept, marked as pending. */
+  entries() {
+    const pending = [...this.open.values()].map(
+      (r) => this.toEntry({ ...r, error: r.error ?? "pending at stop" })
+    );
+    return [...this.done, ...pending].sort((a, b) => Number(a.startTime ?? 0) - Number(b.startTime ?? 0));
+  }
+  applyResponse(req, res2) {
+    req.status = typeof res2.status === "number" ? res2.status : void 0;
+    req.statusText = res2.statusText;
+    req.responseHeaders = res2.headers ?? {};
+    req.mimeType = res2.mimeType;
+  }
+  complete(req) {
+    this.open.delete(req.key);
+    this.done.push(this.toEntry(req));
+  }
+  toEntry(req) {
+    const durationMs = req.endTs !== void 0 && req.startTs ? Math.max(0, (req.endTs - req.startTs) * 1e3) : void 0;
+    return harEntryToNetwork({
+      startedDateTime: new Date(req.wallMs).toISOString(),
+      time: durationMs,
+      _resourceType: req.type?.toLowerCase(),
+      request: {
+        method: req.method,
+        url: req.url,
+        headers: headerList2(req.requestHeaders),
+        ...req.postData !== void 0 ? { postData: { text: req.postData } } : {}
+      },
+      response: {
+        status: req.error && req.status === void 0 ? 0 : req.status,
+        statusText: req.statusText,
+        headers: headerList2(req.responseHeaders),
+        content: { text: req.body, mimeType: req.mimeType }
+      },
+      _error: req.error
+    });
+  }
+};
+function stepFromListener(payload) {
+  let s;
+  try {
+    s = JSON.parse(payload);
+  } catch {
+    return void 0;
+  }
+  if (!s || typeof s !== "object") return void 0;
+  const at = typeof s.ts === "number" ? s.ts : Date.now();
+  const label = String(s.label ?? s.selector ?? "element").slice(0, 120);
+  const selector = s.selector ? String(s.selector).slice(0, 300) : null;
+  let step;
+  switch (s.kind) {
+    case "click":
+      step = stepEntry("click", label, at, s.url);
+      break;
+    case "dblclick":
+      step = stepEntry("double_click", label, at, s.url);
+      break;
+    case "input": {
+      const value = String(s.value ?? "");
+      const masked = s.sensitive || shouldMaskTyped(`${selector ?? ""} ${label}`, value);
+      step = stepEntry("typed", `${masked ? "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022" : value} \u2192 ${label}`, at, s.url);
+      break;
+    }
+    case "key":
+      step = stepEntry("pressed", `${String(s.key ?? "")} on ${label}`, at, s.url);
+      break;
+    default:
+      return void 0;
+  }
+  return { ...step, eventElement: selector };
+}
+function navigationStep(url2, at) {
+  return stepEntry("navigate", url2, at, url2);
+}
+function concatScript(frames, startMs, endMs) {
+  if (!frames.length) return "";
+  const lines = ["ffconcat version 1.0"];
+  for (let i = 0; i < frames.length; i++) {
+    const from = i === 0 ? Math.min(startMs, frames[0].t) : frames[i].t;
+    const to = i + 1 < frames.length ? frames[i + 1].t : Math.max(endMs, frames[i].t);
+    const seconds = Math.max(1e-3, (to - from) / 1e3);
+    lines.push(`file '${frames[i].file.replace(/'/g, "'\\''")}'`, `duration ${seconds.toFixed(3)}`);
+  }
+  lines.push(`file '${frames[frames.length - 1].file.replace(/'/g, "'\\''")}'`);
+  return `${lines.join("\n")}
+`;
+}
+function concatDurationSec(frames, startMs, endMs) {
+  if (!frames.length) return 0;
+  const from = Math.min(startMs, frames[0].t);
+  const to = Math.max(endMs, frames[frames.length - 1].t);
+  return Math.max(1e-3, (to - from) / 1e3);
+}
+function videoSize(width, height) {
+  const scale = Math.min(1, 1920 / Math.max(1, width), 1080 / Math.max(1, height));
+  const even = (n) => Math.max(2, Math.floor(n * scale / 2) * 2);
+  return { width: even(width), height: even(height) };
+}
+function ffmpegArgs(listFile, out, size, fps, codec2, durationSec) {
+  const { width: w, height: h } = size;
+  const filter = `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:color=black,fps=${fps},format=yuv420p`;
+  const codecArgs = codec2 === "h264" ? ["-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-movflags", "+faststart"] : ["-c:v", "libvpx", "-b:v", "1M", "-deadline", "realtime", "-cpu-used", "8"];
+  return [
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-y",
+    "-f",
+    "concat",
+    "-safe",
+    "0",
+    "-i",
+    listFile,
+    "-vf",
+    filter,
+    "-an",
+    // The repeated last entry (needed by older ffmpeg) is held again by newer
+    // ones, which honour the last duration: cap the output at the real length.
+    ...durationSec ? ["-t", durationSec.toFixed(3)] : [],
+    ...codecArgs,
+    out
+  ];
+}
+
+// src/recorder/recorder.ts
+import { mkdir as mkdir8, writeFile as writeFile2 } from "fs/promises";
+import { basename as basename4, join as join16 } from "path";
+
+// src/recorder/step-listener.ts
+var STEP_BINDING = "__bbStep";
+var STEP_WORLD = "__bb_recorder";
+var STEP_LISTENER_SOURCE = String.raw`(() => {
+  if (window.__bbStepInstalled) return;
+  window.__bbStepInstalled = true;
+  const send = (o) => { try { window.${STEP_BINDING}(JSON.stringify(o)); } catch (e) {} };
+  const SENSITIVE = /pass(word)?|pwd|secret|token|otp|one-time|pin\b|cvv|cvc|card|ssn|iban/i;
+  const squash = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n || 80);
+  const esc = (s) => (window.CSS && CSS.escape ? CSS.escape(s) : s);
+  const INTERACTIVE = 'a,button,input,select,textarea,label,summary,[role=button],[role=link],[role=menuitem],[role=tab],[role=option],[role=checkbox],[role=switch],[onclick]';
+
+  function selectorOf(el) {
+    if (!el || el.nodeType !== 1) return '';
+    for (const a of ['data-testid', 'data-test', 'data-cy']) {
+      const v = el.getAttribute(a);
+      if (v) return '[' + a + '="' + v + '"]';
+    }
+    const parts = [];
+    let cur = el;
+    while (cur && cur.nodeType === 1 && parts.length < 4) {
+      const tag = cur.tagName.toLowerCase();
+      if (cur.id) { parts.unshift(tag + '#' + esc(cur.id)); break; }
+      let p = tag;
+      const name = cur.getAttribute('name');
+      if (name) p += '[name="' + name + '"]';
+      else if (cur.classList && cur.classList.length) p += '.' + Array.from(cur.classList).slice(0, 2).map(esc).join('.');
+      parts.unshift(p);
+      cur = cur.parentElement;
+    }
+    return parts.join(' > ');
+  }
+
+  function labelOf(el) {
+    if (!el || el.nodeType !== 1) return 'page';
+    const tag = el.tagName.toLowerCase();
+    const attr = el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('placeholder') || el.getAttribute('alt');
+    let text = attr;
+    if (!text && (tag === 'input' || tag === 'textarea' || tag === 'select')) {
+      text = (el.labels && el.labels[0] && el.labels[0].innerText) || el.getAttribute('name') || el.id || '';
+    }
+    if (!text && tag !== 'input') text = el.innerText || el.textContent || '';
+    text = squash(text, 60);
+    const role = el.getAttribute('role') || (tag === 'a' ? 'link' : tag === 'button' ? 'button' : tag);
+    return text ? role + ' "' + text + '"' : role;
+  }
+
+  function targetOf(e) {
+    let el = e.composedPath ? e.composedPath()[0] : e.target;
+    if (el && el.nodeType === 3) el = el.parentElement;
+    if (!el || el.nodeType !== 1) return null;
+    return (el.closest && el.closest(INTERACTIVE)) || el;
+  }
+
+  function isSensitive(el) {
+    const type = String(el.getAttribute('type') || '').toLowerCase();
+    if (type === 'password') return true;
+    if (/cc-|one-time-code|current-password|new-password/.test(String(el.getAttribute('autocomplete') || ''))) return true;
+    return SENSITIVE.test([el.getAttribute('name'), el.id, el.getAttribute('aria-label'), el.getAttribute('placeholder')].join(' '));
+  }
+
+  const base = (el, kind) => ({ kind, selector: selectorOf(el), label: labelOf(el), url: location.href, ts: Date.now() });
+
+  document.addEventListener('click', (e) => {
+    if (e.detail > 1) return;
+    const el = targetOf(e);
+    if (el) send(base(el, 'click'));
+  }, true);
+  document.addEventListener('dblclick', (e) => {
+    const el = targetOf(e);
+    if (el) send(base(el, 'dblclick'));
+  }, true);
+
+  // Typing: one step per field with its final value (debounced input, or change on blur/submit).
+  const lastSent = new WeakMap();
+  const timers = new Map();
+  function reportValue(el) {
+    const tag = el.tagName.toLowerCase();
+    const sensitive = isSensitive(el);
+    const value = tag === 'select'
+      ? squash(el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].text : el.value, 200)
+      : String(el.value == null ? '' : el.value).slice(0, 200);
+    if (lastSent.get(el) === value) return;
+    lastSent.set(el, value);
+    const o = base(el, 'input');
+    o.sensitive = sensitive;
+    o.value = sensitive ? '' : value;
+    send(o);
+  }
+  function isField(el) {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName.toLowerCase();
+    if (el.isContentEditable) return false;
+    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') return false;
+    const type = String(el.type || '').toLowerCase();
+    return !['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'image', 'hidden'].includes(type);
+  }
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!isField(el)) return;
+    clearTimeout(timers.get(el));
+    timers.set(el, setTimeout(() => { timers.delete(el); reportValue(el); }, 1000));
+  }, true);
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!isField(el)) return;
+    clearTimeout(timers.get(el));
+    timers.delete(el);
+    reportValue(el);
+  }, true);
+  const flush = () => { for (const [el, t] of timers) { clearTimeout(t); reportValue(el); } timers.clear(); };
+  window.addEventListener('pagehide', flush, true);
+
+  const KEYS = ['Enter', 'Tab', 'Escape', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
+  document.addEventListener('keydown', (e) => {
+    const k = e.key || '';
+    const combo = (e.ctrlKey || e.metaKey || e.altKey) && k.length === 1;
+    if (!KEYS.includes(k) && !combo) return;
+    if (k === 'Enter' || k === 'Tab') flush();
+    const el = targetOf(e) || document.activeElement;
+    const o = base(el, 'key');
+    o.key = (e.ctrlKey ? 'Ctrl+' : '') + (e.metaKey ? 'Meta+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey && k.length > 1 ? 'Shift+' : '') + (k.length === 1 ? k.toUpperCase() : k);
+    send(o);
+  }, true);
+})();`;
+
+// src/recorder/recorder.ts
+var MAX_CONSOLE = 5e3;
+var MAX_STEPS = 2e3;
+var Recorder = class {
+  constructor(opts) {
+    this.opts = opts;
+    this.frameStore = new FrameStore(opts.framesDir, opts.fps);
+  }
+  conn;
+  pages = /* @__PURE__ */ new Map();
+  activeSession;
+  attaching = /* @__PURE__ */ new Set();
+  consoleRaw = [];
+  steps = [];
+  network = new NetworkTracker();
+  bodyFetches = /* @__PURE__ */ new Set();
+  dropped = { console: 0, steps: 0 };
+  browser = {};
+  frameStore;
+  stopping = false;
+  lost = false;
+  lostHandlers = /* @__PURE__ */ new Set();
+  startedAt = 0;
+  onBrowserLost(handler) {
+    this.lostHandlers.add(handler);
+  }
+  async start() {
+    await mkdir8(this.opts.framesDir, { recursive: true });
+    const conn = await CdpConnection.connect(this.opts.wsEndpoint);
+    this.conn = conn;
+    try {
+      await this.startOn(conn);
+    } catch (err) {
+      this.stopping = true;
+      conn.close();
+      throw err;
+    }
+  }
+  async startOn(conn) {
+    conn.onClose((reason) => {
+      if (this.stopping) return;
+      this.lost = true;
+      this.log(`browser connection lost: ${reason}`);
+      for (const h of this.lostHandlers) h(reason);
+    });
+    this.browser = await conn.send("Browser.getVersion").then((v) => ({ product: v.product, userAgent: v.userAgent })).catch(() => ({}));
+    const { targetInfos = [] } = await conn.send("Target.getTargets");
+    const existing = new Set(targetInfos.map((t) => String(t.targetId)));
+    const initial = [];
+    conn.on("Target.attachedToTarget", ({ sessionId, targetInfo, waitingForDebugger }, parent) => {
+      if (parent || !sessionId) return;
+      const setup = this.setupPage(
+        String(sessionId),
+        targetInfo,
+        !existing.has(targetInfo?.targetId),
+        Boolean(waitingForDebugger)
+      );
+      if (existing.has(targetInfo?.targetId)) initial.push(setup);
+    });
+    conn.on("Target.targetInfoChanged", ({ targetInfo }) => {
+      for (const p of this.pages.values()) {
+        if (p.targetId === targetInfo?.targetId) {
+          p.url = targetInfo.url ?? p.url;
+          p.title = targetInfo.title ?? p.title;
+        }
+      }
+    });
+    conn.on("Target.detachedFromTarget", ({ sessionId }) => this.dropPage(sessionId));
+    conn.on("Target.targetDestroyed", ({ targetId }) => {
+      for (const p of this.pages.values()) if (p.targetId === targetId) this.dropPage(p.sessionId);
+    });
+    this.wireSessionEvents(conn);
+    await conn.send("Target.setDiscoverTargets", { discover: true });
+    this.startedAt = Date.now();
+    await conn.send("Target.setAutoAttach", {
+      autoAttach: true,
+      waitForDebuggerOnStart: true,
+      flatten: true,
+      filter: [{ type: "page" }]
+    });
+    await Promise.all(initial);
+    const pages = targetInfos.filter(isRecordablePage);
+    if (!this.activeSession) {
+      const attached = [...this.pages.values()];
+      const last = pages.map((t) => attached.find((p) => p.targetId === t.targetId)).filter(Boolean).pop();
+      if (last) this.activeSession = last.sessionId;
+    }
+  }
+  stats() {
+    return {
+      startedAt: this.startedAt,
+      pages: this.pages.size,
+      frames: this.frameStore.count,
+      console: this.consoleRaw.length,
+      network: this.network.size,
+      steps: this.steps.length,
+      activeUrl: this.activeSession ? this.pages.get(this.activeSession)?.url : void 0
+    };
+  }
+  /**
+   * Opens `url` in the active tab (or a new one). For `--launch --url`: Chrome
+   * starts on about:blank and the page loads only now, with console and
+   * network capture already on. Not awaited to the end: a slow page must not
+   * hold up the start; a failure is logged (Chrome shows its error page).
+   */
+  async openUrl(url2) {
+    const conn = this.conn;
+    if (!conn || conn.closed) return;
+    const report = (err) => this.log(`could not open ${url2}: ${err instanceof Error ? err.message : String(err)}`);
+    const sid = this.activeSession;
+    if (!sid) {
+      await conn.send("Target.createTarget", { url: url2 }, void 0, ATTACH_TIMEOUT_MS).catch(report);
+      return;
+    }
+    void conn.send("Page.navigate", { url: url2 }, sid, 6e4).then((res2) => res2?.errorText && report(res2.errorText), report);
+  }
+  async stop() {
+    this.stopping = true;
+    const stoppedAt = Date.now();
+    const conn = this.conn;
+    let viewport;
+    let screenshot;
+    const active = this.activeSession ? this.pages.get(this.activeSession) : void 0;
+    if (conn && !conn.closed) {
+      await conn.send("Target.setAutoAttach", { autoAttach: false, waitForDebuggerOnStart: false }, void 0, 5e3).catch(() => void 0);
+      await Promise.all(
+        [...this.pages.keys()].map(
+          (sid) => conn.send("Page.stopScreencast", {}, sid, 5e3).catch(() => void 0)
+        )
+      );
+      if (active) {
+        const info = await conn.send("Target.getTargetInfo", { targetId: active.targetId }, void 0, 5e3).catch(() => void 0);
+        if (info?.targetInfo?.url) active.url = info.targetInfo.url;
+        if (info?.targetInfo?.title) active.title = info.targetInfo.title;
+        const metrics = await conn.send("Page.getLayoutMetrics", {}, active.sessionId, 5e3).catch(() => void 0);
+        const vv = metrics?.cssVisualViewport ?? metrics?.cssLayoutViewport;
+        if (vv?.clientWidth)
+          viewport = { width: Math.round(vv.clientWidth), height: Math.round(vv.clientHeight) };
+        if (!this.videoOn) {
+          const file2 = this.opts.screenshotFile;
+          const shot = file2 ? await conn.send("Page.captureScreenshot", { format: "png" }, active.sessionId, 15e3).catch((err) => {
+            this.log(`screenshot failed: ${err instanceof Error ? err.message : String(err)}`);
+            return void 0;
+          }) : void 0;
+          if (file2 && shot?.data) {
+            await writeFile2(file2, Buffer.from(shot.data, "base64"));
+            screenshot = basename4(file2);
+          }
+        } else if (this.frameStore.count === 0) {
+          const shot = await conn.send("Page.captureScreenshot", { format: "jpeg", quality: 80 }, active.sessionId, 1e4).catch(() => void 0);
+          if (shot?.data) this.frameStore.add(Buffer.from(shot.data, "base64"), stoppedAt, 0, 0);
+        }
+      }
+      let bodyTimer;
+      await Promise.race([
+        Promise.all(this.bodyFetches),
+        new Promise((r) => bodyTimer = setTimeout(r, 5e3))
+      ]);
+      clearTimeout(bodyTimer);
+      await Promise.all(
+        [...this.pages.keys()].map(
+          (sessionId) => conn.send("Target.detachFromTarget", { sessionId }, void 0, 5e3).catch(() => void 0)
+        )
+      );
+      conn.close();
+    }
+    await this.frameStore.flush();
+    return {
+      startedAt: this.startedAt,
+      stoppedAt,
+      browser: this.browser,
+      page: { url: active?.url, title: active?.title },
+      viewport,
+      frames: this.frameStore.frames,
+      console: this.consoleRaw.slice().sort((a, b) => a.timestamp - b.timestamp),
+      network: this.network.entries(),
+      steps: this.steps.slice().sort((a, b) => Number(a.timestamp ?? 0) - Number(b.timestamp ?? 0)),
+      dropped: { console: this.dropped.console, network: this.network.dropped, steps: this.dropped.steps },
+      browserLost: this.lost,
+      ...screenshot ? { screenshot } : {},
+      ...!this.videoOn && !screenshot ? { screenshotMissing: true } : {}
+    };
+  }
+  get videoOn() {
+    return this.opts.video !== false;
+  }
+  log(message) {
+    this.opts.log?.(message);
+  }
+  /**
+   * Sets up a tab auto-attach attached us to, then lets it run if it was
+   * paused for us (a new tab): its first load happens with capture on.
+   */
+  async setupPage(sessionId, targetInfo, makeActive, waiting) {
+    const conn = this.conn;
+    if (!conn) return;
+    const targetId = String(targetInfo?.targetId ?? "");
+    const send = (method, params = {}) => conn.send(method, params, sessionId, ATTACH_TIMEOUT_MS);
+    const release2 = async () => {
+      if (waiting) await send("Runtime.runIfWaitingForDebugger").catch(() => void 0);
+    };
+    if (this.stopping || !isRecordablePage(targetInfo) || this.attaching.has(targetId)) {
+      await release2();
+      await conn.send("Target.detachFromTarget", { sessionId }, void 0, ATTACH_TIMEOUT_MS).catch(() => void 0);
+      return;
+    }
+    this.attaching.add(targetId);
+    try {
+      this.pages.set(sessionId, {
+        targetId,
+        sessionId,
+        url: String(targetInfo?.url ?? ""),
+        title: String(targetInfo?.title ?? "")
+      });
+      if (makeActive) this.activeSession = sessionId;
+      await send("Runtime.addBinding", { name: STEP_BINDING, executionContextName: STEP_WORLD });
+      await Promise.all([
+        send("Page.enable"),
+        send("Runtime.enable"),
+        send("Log.enable"),
+        send("Network.enable", { maxPostDataSize: 64 * 1024 }),
+        send("Page.addScriptToEvaluateOnNewDocument", {
+          source: STEP_LISTENER_SOURCE,
+          worldName: STEP_WORLD
+        })
+      ]);
+      const tree = waiting ? void 0 : await send("Page.getFrameTree").catch(() => void 0);
+      for (const frameId of frameIds(tree?.frameTree)) {
+        const world = await send("Page.createIsolatedWorld", { frameId, worldName: STEP_WORLD }).catch(
+          () => void 0
+        );
+        if (world?.executionContextId) {
+          const ok = await send("Runtime.evaluate", {
+            expression: STEP_LISTENER_SOURCE,
+            contextId: world.executionContextId
+          }).then(
+            () => true,
+            () => false
+          );
+          if (!ok) break;
+        }
+      }
+      if (this.videoOn) {
+        await send("Page.startScreencast", {
+          format: "jpeg",
+          quality: 70,
+          maxWidth: 1920,
+          maxHeight: 1080,
+          everyNthFrame: 1
+        });
+      }
+      this.log(`attached to page ${targetInfo?.url || targetId}`);
+    } catch (err) {
+      this.log(`could not attach to ${targetId}: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      this.attaching.delete(targetId);
+      await release2();
+    }
+  }
+  dropPage(sessionId) {
+    if (!this.pages.delete(sessionId)) return;
+    if (this.activeSession === sessionId) this.activeSession = [...this.pages.keys()].pop();
+  }
+  wireSessionEvents(conn) {
+    const pageUrl = (sid) => sid ? this.pages.get(sid)?.url : void 0;
+    const pushConsole = (entry) => {
+      if (!entry) return;
+      if (this.consoleRaw.length >= MAX_CONSOLE) this.dropped.console++;
+      else this.consoleRaw.push(entry);
+    };
+    const pushStep = (step) => {
+      if (!step) return;
+      if (this.steps.length >= MAX_STEPS) this.dropped.steps++;
+      else this.steps.push(step);
+    };
+    conn.on("Page.screencastFrame", (p, sid) => {
+      if (!sid) return;
+      conn.send("Page.screencastFrameAck", { sessionId: p.sessionId }, sid).catch(() => void 0);
+      if (sid !== this.activeSession || this.stopping) return;
+      const at = typeof p.metadata?.timestamp === "number" ? Math.round(p.metadata.timestamp * 1e3) : Date.now();
+      this.frameStore.add(
+        Buffer.from(String(p.data), "base64"),
+        at,
+        Math.round(p.metadata?.deviceWidth ?? 0),
+        Math.round(p.metadata?.deviceHeight ?? 0)
+      );
+    });
+    conn.on("Runtime.consoleAPICalled", (p, sid) => pushConsole(consoleFromApiCall(p, pageUrl(sid))));
+    conn.on("Runtime.exceptionThrown", (p, sid) => pushConsole(consoleFromException(p, pageUrl(sid))));
+    conn.on("Log.entryAdded", (p, sid) => pushConsole(consoleFromLogEntry(p, pageUrl(sid))));
+    conn.on("Runtime.bindingCalled", (p, sid) => {
+      if (p.name !== STEP_BINDING) return;
+      pushStep(stepFromListener(String(p.payload ?? "")));
+      if (sid && this.pages.has(sid)) this.activeSession = sid;
+    });
+    conn.on("Page.frameNavigated", (p, sid) => {
+      if (!sid || p.frame?.parentId) return;
+      const url2 = String(p.frame?.url ?? "");
+      const page = this.pages.get(sid);
+      if (page) page.url = url2;
+      if (url2 && url2 !== "about:blank") pushStep(navigationStep(url2, Date.now()));
+      this.activeSession = sid;
+    });
+    conn.on("Network.requestWillBeSent", (p, sid) => this.network.onRequestWillBeSent(p, sid));
+    conn.on("Network.responseReceived", (p, sid) => this.network.onResponseReceived(p, sid));
+    conn.on("Network.loadingFailed", (p, sid) => this.network.onLoadingFailed(p, sid));
+    conn.on("Network.loadingFinished", (p, sid) => {
+      const want = this.network.onLoadingFinished(p, sid);
+      if (!want || !sid) return;
+      const fetch2 = conn.send(
+        "Network.getResponseBody",
+        { requestId: want.requestId },
+        sid,
+        1e4
+      ).then(
+        (res2) => this.network.setBody(want.key, res2),
+        () => this.network.setBody(want.key, void 0)
+      ).finally(() => this.bodyFetches.delete(fetch2));
+      this.bodyFetches.add(fetch2);
+    });
+  }
+};
+var ATTACH_TIMEOUT_MS = 5e3;
+function isRecordablePage(t) {
+  return t?.type === "page" && !String(t.url ?? "").startsWith("devtools://");
+}
+function frameIds(tree) {
+  if (!tree?.frame?.id) return [];
+  return [tree.frame.id, ...(tree.childFrames ?? []).flatMap(frameIds)];
+}
+var FrameStore = class {
+  constructor(dir, fps) {
+    this.dir = dir;
+    this.interval = 1e3 / Math.max(1, fps);
+  }
+  frames = [];
+  pending;
+  lastKept = -Infinity;
+  chain = Promise.resolve();
+  seq = 0;
+  writing = 0;
+  interval;
+  /** Frames kept so far: written, being written, or pending. */
+  get count() {
+    return this.frames.length + this.writing + (this.pending ? 1 : 0);
+  }
+  add(data, t, width, height) {
+    if (t - this.lastKept >= this.interval) {
+      this.pending = void 0;
+      this.write(data, t, width, height);
+    } else {
+      this.pending = { data, t, width, height };
+    }
+  }
+  async flush() {
+    if (this.pending) {
+      const p = this.pending;
+      this.pending = void 0;
+      this.write(p.data, p.t, p.width, p.height);
+    }
+    await this.chain;
+  }
+  /**
+   * Listed only once on disk: ffmpeg fails on a missing file, so a frame whose
+   * write failed (disk full, a file locked by antivirus) is skipped, not listed.
+   */
+  write(data, t, width, height) {
+    this.lastKept = t;
+    const file2 = `f${String(++this.seq).padStart(6, "0")}.jpg`;
+    const path2 = join16(this.dir, file2);
+    this.writing++;
+    this.chain = this.chain.then(() => writeFile2(path2, data)).then(
+      () => void this.frames.push({ file: file2, t, width, height }),
+      () => void 0
+    ).finally(() => void this.writing--);
+  }
+};
+
+// src/recorder/session.ts
+import { randomBytes as randomBytes4 } from "crypto";
+import { readdir as readdir5, rm as rm6 } from "fs/promises";
+import { join as join17 } from "path";
+var DRIVERS = ["chrome-devtools-mcp", "playwright", "puppeteer", "manual", "other"];
+var SESSION_ID = /^rec-[a-z0-9]{8,32}$/;
+function recordingsDir(env = process.env) {
+  return join17(configDir(env), "recordings");
+}
+function newSessionId() {
+  return `rec-${Date.now().toString(36)}${randomBytes4(3).toString("hex")}`;
+}
+function sessionDir(id2, env = process.env) {
+  if (!SESSION_ID.test(id2)) throw usageError(`"${id2}" is not a recording session id (rec-\u2026).`);
+  return join17(recordingsDir(env), id2);
+}
+var files = {
+  options: (dir) => join17(dir, "options.json"),
+  state: (dir) => join17(dir, "state.json"),
+  log: (dir) => join17(dir, "daemon.log"),
+  frames: (dir) => join17(dir, "frames"),
+  evidence: (dir) => join17(dir, "evidence.json"),
+  screenshot: (dir) => join17(dir, "screenshot.png"),
+  profile: (dir) => join17(dir, "chrome-profile"),
+  /** Written by a `record start` that gave up waiting: the recorder cancels once it can. */
+  cancelRequest: (dir) => join17(dir, "cancel-requested")
+};
+async function writePrivate(path2, value) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await writeJsonFile(path2, value, 384);
+      break;
+    } catch (err) {
+      const code = err.code;
+      if (attempt >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(code ?? "")) throw err;
+      await new Promise((r) => setTimeout(r, 25 * attempt));
+    }
+  }
+  await restrictToCurrentUser(path2);
+}
+async function writeOptions(dir, options) {
+  await writePrivate(files.options(dir), options);
+}
+async function readOptions(dir) {
+  const options = await readJsonFile(files.options(dir));
+  if (!options) throw new CliError("not_found", `Recording ${dir} has no options file.`);
+  return options;
+}
+async function writeState(dir, state) {
+  await writePrivate(files.state(dir), { ...state, updatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+}
+async function readState(dir) {
+  return readJsonFile(files.state(dir)).catch(() => void 0);
+}
+function isAlive(pid) {
+  if (!pid) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === "EPERM";
+  }
+}
+var LIVE = ["starting", "recording", "stopping"];
+function effectiveStatus(state) {
+  if (LIVE.includes(state.status) && !isAlive(state.pid)) return "failed";
+  return state.status;
+}
+function isLive(state) {
+  return LIVE.includes(effectiveStatus(state));
+}
+async function listSessions2(env = process.env) {
+  let names;
+  try {
+    names = await readdir5(recordingsDir(env));
+  } catch {
+    return [];
+  }
+  const out = [];
+  for (const id2 of names.filter((n) => SESSION_ID.test(n))) {
+    const dir = join17(recordingsDir(env), id2);
+    const state = await readState(dir);
+    const options = await readJsonFile(files.options(dir)).catch(() => void 0);
+    out.push({ id: id2, dir, state, options, status: state ? effectiveStatus(state) : "failed" });
+  }
+  return out.sort((a, b) => (b.options?.createdAt ?? "").localeCompare(a.options?.createdAt ?? ""));
+}
+function stoppable(s) {
+  if (LIVE.includes(s.status)) return true;
+  if (s.state?.uploaded) return false;
+  return s.status === "browser_lost" || s.status === "stopped" && Boolean(s.state?.autoStopped);
+}
+async function pickSession(env, id2, want) {
+  const all = await listSessions2(env);
+  if (id2) {
+    const found = all.find((s) => s.id === id2);
+    if (!found) {
+      throw new CliError("not_found", `No recording session ${id2}.`, {
+        hint: "Run `betterbugs record list` to see sessions."
+      });
+    }
+    return found;
+  }
+  const finished = ["stopped", "browser_lost"];
+  const matches = all.filter(
+    (s) => want === "live" ? LIVE.includes(s.status) : want === "stop" ? stoppable(s) : want === "finished" ? finished.includes(s.status) && !s.state?.uploaded : true
+  );
+  if (matches.length === 1) return matches[0];
+  if (!matches.length) {
+    const label = want === "any" ? "" : want === "stop" ? "live " : `${want} `;
+    throw new CliError("not_found", `No ${label}recording session.`, {
+      hint: want === "live" || want === "stop" ? "Start one with `betterbugs record start --launch` (or --cdp <port>)." : "Run `betterbugs record list` to see sessions."
+    });
+  }
+  throw usageError(
+    `${matches.length} recording sessions match; say which one.`,
+    `Pass a session id: ${matches.map((m) => m.id).join(", ")}`
+  );
+}
+function keptProfileDir(env, port) {
+  return join17(configDir(env), "chrome-profiles", port ? `port-${port}` : "default");
+}
+async function removeSession(dir) {
+  await Promise.race([
+    rm6(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }),
+    new Promise((resolve12) => setTimeout(resolve12, 15e3).unref())
+  ]);
+}
+function publicState(state) {
+  if (!state) return void 0;
+  const { controlToken: _secret, ...rest } = state;
+  return rest;
+}
+
+// src/recorder/capture.ts
+var CaptureSession = class {
+  constructor(options, dir, env, log = () => void 0) {
+    this.options = options;
+    this.dir = dir;
+    this.env = env;
+    this.log = log;
+  }
+  chrome;
+  target;
+  recorder;
+  get launch() {
+    return this.options.capture.launch;
+  }
+  /** Launches or attaches, then starts recording. On failure, closes anything it launched. */
+  async open() {
+    const launch = this.launch;
+    try {
+      if (launch) {
+        this.chrome = await launchChrome({
+          chromePath: launch.chromePath,
+          port: launch.port,
+          headless: launch.headless,
+          userDataDir: launch.userDataDir ?? (launch.keepBrowser ? keptProfileDir(this.env, launch.port) : files.profile(this.dir)),
+          // Opened below, once the recorder captures: a URL given to Chrome itself
+          // would load before console and network capture are on.
+          env: this.env,
+          // Always its own process group: a terminal Ctrl-C meant for `record run`'s
+          // command must not kill the browser being recorded (closeBrowser closes it).
+          detached: true
+        });
+        this.target = this.chrome.target;
+        this.log(`launched Chrome pid ${this.chrome.pid} on port ${this.target.port}`);
+      } else {
+        this.target = await resolveCdpTarget(this.options.capture.cdp ?? "", {
+          allowRemote: this.options.capture.allowRemoteCdp,
+          env: this.env
+        });
+      }
+      this.recorder = new Recorder({
+        wsEndpoint: this.target.wsEndpoint,
+        framesDir: files.frames(this.dir),
+        fps: this.options.capture.fps,
+        log: this.log,
+        video: this.options.capture.video !== false,
+        screenshotFile: files.screenshot(this.dir)
+      });
+      await this.recorder.start();
+      if (launch?.url) await this.recorder.openUrl(launch.url);
+      this.log(`recording ${this.target.wsEndpoint}`);
+      return { target: this.target, recorder: this.recorder };
+    } catch (err) {
+      await this.closeBrowser();
+      throw err;
+    }
+  }
+  get launchedInfo() {
+    return this.chrome ? {
+      pid: this.chrome.pid,
+      userDataDir: this.chrome.userDataDir,
+      keepBrowser: Boolean(this.launch?.keepBrowser)
+    } : void 0;
+  }
+  /**
+   * Stops recording, closes a launched (not kept) Chrome, and writes evidence,
+   * thumbnail and video. `keepBrowser` leaves Chrome running for a command
+   * that still uses it (`record run` past --max-duration); `close()` ends it.
+   */
+  async finish(opts = {}) {
+    const result = await this.recorder.stop();
+    if (!opts.keepBrowser) await this.closeBrowser();
+    const summary = await finalizeCapture(this.dir, result, this.options.capture.fps, this.log);
+    this.log(
+      `saved: ${summary.counts.frames} frames, ${summary.counts.console} console, ${summary.counts.network} network, ${summary.counts.steps} steps`
+    );
+    return { result, summary };
+  }
+  /** Stops without keeping anything (cancel). */
+  async abort() {
+    await this.recorder?.stop().catch(() => void 0);
+    await this.closeBrowser();
+  }
+  /** Closes the Chrome we launched (after `finish({ keepBrowser: true })`). */
+  async close() {
+    await this.closeBrowser();
+  }
+  /** Closes the Chrome we launched, unless --keep-browser; an attached (--cdp) Chrome is never closed. */
+  async closeBrowser() {
+    const chrome = this.chrome;
+    if (!chrome) return;
+    if (this.launch?.keepBrowser) {
+      chrome.process.unref();
+      return;
+    }
+    await closeChrome(chrome);
+    if (!this.launch?.userDataDir)
+      await rm7(chrome.userDataDir, { recursive: true, force: true, maxRetries: 5 }).catch(() => void 0);
+  }
+};
+async function closeChrome(chrome) {
+  if (chrome.process.exitCode !== null || !isAlive(chrome.pid)) return;
+  const exited = new Promise((resolve12) => chrome.process.once("exit", () => resolve12()));
+  try {
+    const conn = await CdpConnection.connect(chrome.target.wsEndpoint, 2e3);
+    await conn.send("Browser.close", {}, void 0, 3e3).catch(() => void 0);
+    conn.close();
+  } catch {
+  }
+  let timer;
+  const timeout = new Promise((r) => timer = setTimeout(() => r("timeout"), 5e3));
+  const outcome = await Promise.race([exited, timeout]);
+  clearTimeout(timer);
+  if (outcome === "timeout") {
+    try {
+      chrome.process.kill();
+    } catch {
+    }
+  }
+}
+async function finalizeCapture(dir, result, fps, log = () => void 0) {
+  const evidence = buildEvidence({
+    console: toConsoleEntries(result.console),
+    network: result.network,
+    steps: result.steps
+  });
+  await writeJsonFile(files.evidence(dir), evidence, 384);
+  const framesDir = files.frames(dir);
+  const frames = result.frames;
+  let thumbnail;
+  if (result.screenshot) {
+    thumbnail = result.screenshot;
+  } else if (frames.length) {
+    thumbnail = "thumbnail.jpg";
+    await copyFile(join18(framesDir, frames[frames.length - 1].file), join18(dir, thumbnail)).catch(() => {
+      thumbnail = void 0;
+    });
+  }
+  let video;
+  let videoError;
+  if (result.screenshotMissing) {
+    videoError = {
+      code: "recording_failed",
+      message: "No screenshot was taken: the browser (or its last tab) was gone when the recording stopped. The bug has the console, network and steps only."
+    };
+  } else if (frames.length && !result.screenshot) {
+    const sized = frames.find((f) => f.width > 0 && f.height > 0);
+    const size = videoSize(
+      sized?.width ?? result.viewport?.width ?? 1280,
+      sized?.height ?? result.viewport?.height ?? 720
+    );
+    const encoders = await ffmpegEncoders();
+    const codec2 = encoders.h264 ? "h264" : encoders.vp8 ? "vp8" : void 0;
+    if (!encoders.installed) {
+      videoError = {
+        code: "missing_dependency",
+        message: `${ffmpegMissingReason(encoders)}, so no video was made; the last screenshot is attached instead.`,
+        hint: "Install ffmpeg (brew install ffmpeg / winget install ffmpeg / apt install ffmpeg)."
+      };
+    } else if (!codec2) {
+      videoError = {
+        code: "missing_dependency",
+        message: "This ffmpeg has neither libx264 nor libvpx, so no video was made.",
+        hint: "Install a full ffmpeg build."
+      };
+    } else {
+      const list5 = join18(framesDir, "frames.ffconcat");
+      await writeFile3(list5, concatScript(frames, result.startedAt, result.stoppedAt));
+      const file2 = codec2 === "h264" ? "video.mp4" : "video.webm";
+      try {
+        const seconds = concatDurationSec(frames, result.startedAt, result.stoppedAt);
+        await runFfmpeg(
+          encoders.path,
+          ffmpegArgs(list5, join18(dir, file2), size, fps, codec2, seconds),
+          15 * 6e4
+        );
+        const { size: bytes } = await stat6(join18(dir, file2));
+        video = {
+          file: file2,
+          size: bytes,
+          ...size,
+          contentType: codec2 === "h264" ? "video/mp4" : "video/webm"
+        };
+      } catch (err) {
+        const e = toCliError(err);
+        videoError = { code: "recording_failed", message: `Encoding the video failed: ${e.message}` };
+        log(videoError.message);
+      }
+    }
+  }
+  await rm7(framesDir, { recursive: true, force: true, maxRetries: 3 }).catch(() => void 0);
+  return {
+    startedAt: result.startedAt,
+    stoppedAt: result.stoppedAt,
+    durationMs: Math.max(0, result.stoppedAt - result.startedAt),
+    ...video ? { video } : {},
+    ...thumbnail ? { thumbnail } : {},
+    ...videoError ? { videoError } : {},
+    evidenceFile: "evidence.json",
+    counts: {
+      console: evidence.console.length,
+      network: evidence.network.length,
+      steps: evidence.steps.length,
+      frames: frames.length
+    },
+    dropped: result.dropped,
+    page: result.page,
+    browser: result.browser,
+    ...result.viewport ? { viewport: result.viewport } : {}
+  };
+}
+
+// src/recorder/command.ts
+import { spawn as spawn4 } from "child_process";
+import { statSync as statSync2 } from "fs";
+import { delimiter, extname as extname3, isAbsolute as isAbsolute2, join as join19, normalize, resolve as resolve10 } from "path";
+function envValue(env, name) {
+  const key = Object.keys(env).find((k) => k.toUpperCase() === name);
+  return key ? env[key] : void 0;
+}
+function isFile(path2) {
+  try {
+    return statSync2(path2).isFile();
+  } catch {
+    return false;
+  }
+}
+function resolveExecutable(command, env, cwd) {
+  const exts = (envValue(env, "PATHEXT") ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean);
+  const withExts = (base) => extname3(base) ? [base, ...exts.map((e) => base + e)] : exts.map((e) => base + e);
+  if (isAbsolute2(command) || /[\\/]/.test(command)) {
+    return withExts(resolve10(cwd, command)).find(isFile);
+  }
+  for (const dir of [cwd, ...(envValue(env, "PATH") ?? "").split(delimiter).filter(Boolean)]) {
+    const found = withExts(join19(dir, command)).find(isFile);
+    if (found) return found;
+  }
+  return void 0;
+}
+var CMD_META = /([()\][%!^"`<>&|;, *?])/g;
+function escapeCmdCommand(command) {
+  return command.replace(CMD_META, "^$1");
+}
+function escapeCmdArgument(arg, doubleEscapeMeta) {
+  let out = `${arg}`;
+  out = out.replace(/(?=(\\+?)?)\1"/g, '$1$1\\"');
+  out = out.replace(/(?=(\\+?)?)\1$/, "$1$1");
+  out = `"${out}"`;
+  out = out.replace(CMD_META, "^$1");
+  if (doubleEscapeMeta) out = out.replace(CMD_META, "^$1");
+  return out;
+}
+function isForwardingShim(file2) {
+  return /node_modules[\\/]\.bin[\\/][^\\/]+\.cmd$/i.test(file2) || /[\\/]npm[\\/][^\\/]+\.cmd$/i.test(file2) || /[\\/](npx|npm|pnpm|pnpx|yarn|yarnpkg|corepack)\.cmd$/i.test(file2);
+}
+function spawnPlan(argv, env, cwd, platform2 = process.platform) {
+  const [command, ...args] = argv;
+  if (!command) throw new Error("No command to run.");
+  if (platform2 !== "win32") return { file: command, args };
+  const resolved = resolveExecutable(command, env, cwd);
+  if (!resolved || !/\.(cmd|bat)$/i.test(resolved)) return { file: resolved ?? command, args };
+  const isNpmShim = isForwardingShim(resolved);
+  const line2 = [
+    escapeCmdCommand(normalize(command)),
+    ...args.map((a) => escapeCmdArgument(a, isNpmShim))
+  ].join(" ");
+  return {
+    file: envValue(env, "COMSPEC") || "cmd.exe",
+    args: ["/d", "/s", "/c", `"${line2}"`],
+    windowsVerbatimArguments: true
+  };
+}
+function spawnUserCommand(argv, opts) {
+  const plan2 = spawnPlan(argv, opts.env, opts.cwd);
+  return spawn4(plan2.file, plan2.args, {
+    cwd: opts.cwd,
+    env: opts.env,
+    stdio: opts.stdio,
+    windowsVerbatimArguments: plan2.windowsVerbatimArguments,
+    windowsHide: false
+  });
+}
+
+// src/recorder/daemon.ts
+import { spawn as spawn5 } from "child_process";
+import { randomBytes as randomBytes5, timingSafeEqual } from "crypto";
+import { closeSync, existsSync as existsSync2, openSync } from "fs";
+import { writeFile as writeFile4 } from "fs/promises";
+import { createServer as createServer2 } from "http";
+var TOKEN_HEADER = "x-betterbugs-record-token";
+function spawnDaemon(id2, dir, env) {
+  const entry = process.argv[1];
+  if (!entry) throw new CliError("error", "Cannot locate the betterbugs entry script to start the recorder.");
+  const childEnv = { ...env };
+  delete childEnv.BETTERBUGS_TOKEN;
+  const log = openSync(files.log(dir), "a", 384);
+  try {
+    const child = spawn5(process.execPath, [...process.execArgv, entry, "__record-daemon", id2], {
+      detached: true,
+      windowsHide: true,
+      stdio: ["ignore", log, log],
+      env: childEnv
+    });
+    child.unref();
+    if (!child.pid) throw new CliError("error", "The recorder process did not start.");
+    return child.pid;
+  } finally {
+    closeSync(log);
+  }
+}
+async function controlRequest(state, path2, method) {
+  if (!state.controlPort || !state.controlToken) throw new Error("recorder has no control channel");
+  const res2 = await fetch(`http://127.0.0.1:${state.controlPort}${path2}`, {
+    method,
+    headers: { [TOKEN_HEADER]: state.controlToken },
+    signal: AbortSignal.timeout(5e3)
+  });
+  if (!res2.ok) throw new Error(`recorder answered HTTP ${res2.status}`);
+  return await res2.json();
+}
+async function requestCancel(dir) {
+  await writeFile4(files.cancelRequest(dir), "", { mode: 384 }).catch(() => void 0);
+  const state = await readState(dir);
+  if (state?.controlPort && state.controlToken)
+    await controlRequest(state, "/cancel", "POST").catch(() => void 0);
+}
+async function waitForState(dir, done, timeoutMs, opts = {}) {
+  const deadline = Date.now() + timeoutMs;
+  let last;
+  while (Date.now() < deadline) {
+    last = await readState(dir);
+    if (last && done(last)) return last;
+    if (!last && opts.orGone && !existsSync2(files.state(dir))) return void 0;
+    if (last && effectiveStatus(last) === "failed") return { ...last, status: "failed" };
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new CliError(
+    "not_ready",
+    `The recorder did not ${last?.status === "stopping" ? "finish" : "respond"} in time.`,
+    {
+      hint: `See ${files.log(dir)}; \`betterbugs record status\` shows where it is.`
+    }
+  );
+}
+async function runDaemon(id2, env) {
+  const dir = sessionDir(id2, env);
+  const options = await readOptions(dir);
+  const log = (message) => process.stderr.write(`[${(/* @__PURE__ */ new Date()).toISOString()}] ${message}
+`);
+  let state = { id: id2, status: "starting", pid: process.pid, updatedAt: "" };
+  await writeState(dir, state);
+  const capture = new CaptureSession(options, dir, env, log);
+  let server;
+  try {
+    const { target: target2, recorder } = await capture.open();
+    let finish;
+    const finished = new Promise((resolve12) => {
+      let called = false;
+      finish = (reason2) => {
+        if (called) return;
+        called = true;
+        resolve12(reason2);
+      };
+    });
+    recorder.onBrowserLost(() => finish("lost"));
+    const token2 = randomBytes5(32).toString("hex");
+    const control = await startControlServer(token2, {
+      stop: () => finish("stop"),
+      cancel: () => finish("cancel"),
+      status: () => ({ status: state.status, ...recorder.stats() })
+    });
+    server = control.server;
+    state = {
+      ...state,
+      status: "recording",
+      startedAt: recorder.startedAt,
+      controlPort: control.port,
+      controlToken: token2,
+      cdp: target2,
+      ...capture.launchedInfo ? { launched: capture.launchedInfo } : {}
+    };
+    await writeState(dir, state);
+    if (existsSync2(files.cancelRequest(dir))) finish("cancel");
+    const timer = setTimeout(() => finish("timeout"), options.capture.maxDurationMs);
+    for (const sig of ["SIGINT", "SIGTERM", "SIGBREAK", "SIGHUP"]) {
+      process.once(sig, () => finish("stop"));
+    }
+    const reason = await finished;
+    clearTimeout(timer);
+    log(`finishing: ${reason}`);
+    if (reason === "cancel") {
+      state = { ...state, status: "cancelled", controlToken: void 0 };
+      await writeState(dir, state);
+      await capture.abort();
+      server.close();
+      await removeSession(dir);
+      return;
+    }
+    state = { ...state, status: "stopping" };
+    await writeState(dir, state);
+    const { result, summary } = await capture.finish();
+    state = {
+      ...state,
+      status: result.browserLost ? "browser_lost" : "stopped",
+      stoppedAt: result.stoppedAt,
+      autoStopped: reason === "timeout",
+      result: summary,
+      controlPort: void 0,
+      controlToken: void 0
+    };
+    await writeState(dir, state);
+  } catch (err) {
+    const e = toCliError(err);
+    log(`failed: ${e.message}`);
+    state = {
+      ...state,
+      status: "failed",
+      controlToken: void 0,
+      error: { code: e.code, message: e.message, ...e.hint ? { hint: e.hint } : {} }
+    };
+    await writeState(dir, state).catch(() => void 0);
+    await capture.abort();
+  } finally {
+    server?.close();
+  }
+}
+function startControlServer(token2, handlers) {
+  const expected = Buffer.from(token2);
+  const server = createServer2((req, res2) => {
+    const reply = (code, body) => {
+      res2.writeHead(code, { "content-type": "application/json" });
+      res2.end(JSON.stringify(body));
+    };
+    if (!/^127\.0\.0\.1:\d+$/.test(req.headers.host ?? "")) return reply(403, { error: "forbidden" });
+    const given = Buffer.from(String(req.headers[TOKEN_HEADER] ?? ""));
+    if (given.length !== expected.length || !timingSafeEqual(given, expected))
+      return reply(401, { error: "unauthorized" });
+    if (req.method === "POST" && req.url === "/stop") {
+      handlers.stop();
+      return reply(202, { ok: true });
+    }
+    if (req.method === "POST" && req.url === "/cancel") {
+      handlers.cancel();
+      return reply(202, { ok: true });
+    }
+    if (req.method === "GET" && req.url === "/status") return reply(200, handlers.status());
+    return reply(404, { error: "not found" });
+  });
+  return new Promise((resolve12, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address();
+      resolve12({ server, port: typeof addr === "object" && addr ? addr.port : 0 });
+    });
+  });
+}
+
+// src/recorder/mcp.ts
+var MCP_LAUNCHERS = ["betterbugs", "mcp"];
+var MCP_PACKAGE = "chrome-devtools-mcp@latest";
+function mcpServerArgs(launcher, port, opts = {}) {
+  return launcher === "betterbugs" ? ["-y", MCP_PACKAGE, `--browserUrl=http://127.0.0.1:${port}`] : [
+    "-y",
+    MCP_PACKAGE,
+    `--chromeArg=--remote-debugging-port=${port}`,
+    ...opts.headless ? ["--headless"] : []
+  ];
+}
+function mcpServersConfig(name, args, platform2 = process.platform) {
+  const server = platform2 === "win32" ? { command: "cmd", args: ["/c", "npx", ...args] } : { command: "npx", args };
+  return { mcpServers: { [name]: server } };
+}
+function claudeMcpAddCommand(name, args, platform2 = process.platform) {
+  const quoted = args.map((a) => /[\s"]/.test(a) ? JSON.stringify(a) : a).join(" ");
+  return `claude mcp add ${name} -- ${platform2 === "win32" ? "cmd /c " : ""}npx ${quoted}`;
+}
+function mcpRecordingSteps(launcher, port, opts = {}) {
+  if (launcher === "betterbugs") {
+    return [
+      `betterbugs record start --launch --port ${port}${opts.headless ? " --headless" : ""} --driver chrome-devtools-mcp --json`,
+      "Use the chrome-devtools MCP tools (navigate_page, click, fill, \u2026): they drive this Chrome.",
+      "betterbugs record stop --json   \u2192 returns the bug webUrl (Chrome closes; the next `record start` opens a new one)."
+    ];
+  }
+  return [
+    "Make one chrome-devtools MCP call first (e.g. list_pages) so the MCP server starts its Chrome.",
+    `betterbugs record start --cdp ${port} --driver chrome-devtools-mcp --json`,
+    "Use the chrome-devtools MCP tools as usual.",
+    "betterbugs record stop --json   \u2192 returns the bug webUrl (the MCP server\u2019s Chrome stays open)."
+  ];
+}
+
+// src/recorder/upload.ts
+import { openAsBlob as openAsBlob2 } from "fs";
+import { readFile as readFile15 } from "fs/promises";
+import { join as join20 } from "path";
+var MAX_RECORDING_BYTES = 500 * 1024 * 1024;
+async function readMarks(path2) {
+  const raw = await readFile15(path2, "utf8");
+  const text2 = raw.charCodeAt(0) === 65279 ? raw.slice(1) : raw;
+  const marks = [];
+  for (const [i, line2] of text2.split(/\r?\n/).entries()) {
+    if (!line2.trim()) continue;
+    const hint = 'Each line must look like {"at": 1767225600000, "label": "Submitted the form"}.';
+    let parsed;
+    try {
+      parsed = JSON.parse(line2);
+    } catch {
+      throw new CliError("usage", `--marks line ${i + 1} is not JSON.`, { hint });
+    }
+    const m = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    const at = typeof m.at === "number" ? m.at : typeof m.at === "string" && /^\d+$/.test(m.at.trim()) ? Number(m.at) : typeof m.at === "string" ? Date.parse(m.at) : NaN;
+    if (!Number.isFinite(at) || typeof m.label !== "string") {
+      throw new CliError("usage", `--marks line ${i + 1} needs a numeric "at" (epoch ms) and a "label".`, {
+        hint
+      });
+    }
+    marks.push({ at, label: m.label.slice(0, 500) });
+  }
+  return marks;
+}
+function meaningfulPageTitle(page) {
+  const title = page.title?.trim();
+  if (!title || title === page.url || /^(about|chrome|data):/i.test(title)) return void 0;
+  return title;
+}
+function defaultRecordingTitle(page) {
+  const url2 = page.url && /^https?:/i.test(page.url) ? page.url : void 0;
+  return `Recording: ${meaningfulPageTitle(page) ?? (url2 ? new URL(url2).host : "browser session")}`;
+}
+function evidenceWithoutBodies(evidence) {
+  return {
+    ...evidence,
+    network: (evidence.network ?? []).map(({ requestBody: _req, response: _res, ...rest }) => rest)
+  };
+}
+async function resolveTags(api, ws, project, labels) {
+  const ids = [];
+  for (const raw of labels) {
+    const label = raw.replace(/^#/, "").trim();
+    if (!label) continue;
+    const found = await api.findTag(ws, project, { label });
+    ids.push(found?.id ?? (await api.createTag(ws, project, label)).id);
+  }
+  return [...new Set(ids)];
+}
+async function fileRecording(rt, dir, options, summary, extra = {}) {
+  const warnings = [];
+  const video = summary.video;
+  if (video && video.size > MAX_RECORDING_BYTES) {
+    throw new CliError(
+      "validation",
+      `The video is ${Math.round(video.size / 1048576)} MB; uploads are limited to 500 MB.`,
+      {
+        hint: "Record a shorter session (--max-duration) or a lower frame rate (--fps).",
+        details: { localDir: dir }
+      }
+    );
+  }
+  if (summary.videoError) warnings.push(summary.videoError.message);
+  let ws = { id: options.bug.workspaceId, name: options.bug.workspaceName };
+  let project = { id: options.bug.projectId, name: options.bug.projectName };
+  if (rt.globals.workspace || rt.globals.project) {
+    const w = await rt.resolveWorkspace(rt.globals.workspace ? void 0 : options.bug.workspaceId);
+    ws = { id: w.id, name: w.name };
+    project = await rt.resolveProject(w);
+  }
+  let assigneeIds = options.bug.assigneeIds;
+  if (ws.id !== options.bug.workspaceId && assigneeIds.length) {
+    assigneeIds = [];
+    warnings.push(
+      `The assignees given at start belong to workspace ${options.bug.workspaceName ?? options.bug.workspaceId}, so the bug was filed unassigned.`
+    );
+  }
+  const api = await rt.api();
+  const raw = await readJsonFile(join20(dir, summary.evidenceFile)) ?? {};
+  const marks = extra.marks ?? [];
+  let evidence = {
+    ...raw,
+    console: [
+      ...raw.console ?? [],
+      ...marks.map((m, i) => ({
+        id: `mark-${i}`,
+        type: "info",
+        args: [`[mark] ${m.label}`],
+        timestamp: String(m.at),
+        url: summary.page.url
+      }))
+    ].sort((a, b) => Number(a.timestamp ?? 0) - Number(b.timestamp ?? 0))
+  };
+  const redactor = await redactorFor(rt, true);
+  evidence = redactEvidence(evidence, redactor);
+  const pageUrl = summary.page.url && /^https?:/i.test(summary.page.url) ? summary.page.url : void 0;
+  const pageTitle = meaningfulPageTitle(summary.page);
+  const title = extra.title ?? options.bug.title ?? defaultRecordingTitle(summary.page);
+  const descriptionParts = [
+    options.bug.description ? textToHtml(redactor.text(options.bug.description)) : "",
+    marks.length ? `<p><strong>Marks</strong></p><ul>${marks.map((m) => `<li>${textToHtml(redactor.text(m.label))}</li>`).join("")}</ul>` : ""
+  ].filter(Boolean);
+  const viewport = summary.viewport ?? (video ? { width: video.width, height: video.height } : void 0);
+  const systemInfo = {};
+  if (summary.browser.userAgent) systemInfo.userAgent = summary.browser.userAgent;
+  const [browserName, browserVersion] = (summary.browser.product ?? "").split("/");
+  if (browserName)
+    systemInfo.browser = { name: browserName, ...browserVersion ? { version: browserVersion } : {} };
+  if (viewport) systemInfo.windowInnerSize = sizeData(viewport);
+  if (pageUrl) systemInfo.url = redactor.url(pageUrl);
+  const metaData = [
+    { title: "Recorded with", value: `betterbugs record (CLI ${VERSION})` },
+    { title: "Driver", value: options.driver },
+    ...summary.dropped.console || summary.dropped.network || summary.dropped.steps ? [
+      {
+        title: "Capture limits",
+        value: `dropped ${summary.dropped.console} console, ${summary.dropped.network} network, ${summary.dropped.steps} steps`
+      }
+    ] : []
+  ];
+  const tagIds = await resolveTags(api, ws.id, project.id, options.bug.tags);
+  const hasEvidence = Boolean(evidence.console?.length || evidence.network?.length || evidence.steps?.length);
+  const createBody = {
+    title,
+    ...descriptionParts.length ? { description: descriptionParts.join("<br>") } : {},
+    type: video ? "screenRecording" : "screenshot",
+    sessionType: video ? "tab" : "visible",
+    ...options.bug.priority ? { priority: priorityToApi(options.bug.priority) } : {},
+    ...options.bug.status ? { bugStatus: statusToApi(options.bug.status) } : {},
+    ...tagIds.length ? { tags: tagIds } : {},
+    ...assigneeIds.length ? { assignees: assigneeIds } : {},
+    metaData,
+    ...pageUrl ? {
+      pageInfo: {
+        url: redactor.url(pageUrl),
+        domain: new URL(pageUrl).host,
+        ...pageTitle ? { pageTitle } : {}
+      }
+    } : {},
+    ...Object.keys(systemInfo).length ? { systemInfo } : {},
+    isTechModeOn: hasEvidence,
+    techDataStatus: hasEvidence ? "CAPTURED" : "UNAVAILABLE"
+  };
+  const idemKey = idempotencyKeyFor(project.id, options.bug.dedupeKey ?? `record:${options.id}`);
+  rt.info(`Creating bug in ${project.name ?? project.id}\u2026`);
+  const created = await api.createBug(ws.id, project.id, createBody, idemKey);
+  const bugId = created.id;
+  const target2 = { ws: ws.id, project: project.id };
+  const uploaded = [];
+  const patch = {};
+  let uploadError;
+  try {
+    if (hasEvidence) {
+      const name = `logs-${bugId}.json`;
+      const send = (ev) => api.uploadBugFile(
+        bugId,
+        { name, type: "application/json", data: Buffer.from(JSON.stringify(ev)) },
+        target2
+      );
+      let key;
+      try {
+        key = await send(evidence);
+      } catch (err) {
+        if (!(err instanceof CliError && err.status === 403)) throw err;
+        const lean = evidenceWithoutBodies(evidence);
+        key = await send(lean);
+        evidence = lean;
+        warnings.push(
+          "The BetterBugs firewall refused the captured request/response bodies, so the network log was uploaded without bodies."
+        );
+      }
+      uploaded.push({ kind: "evidence", name, key });
+      patch.evidence = key;
+    }
+    let thumbKey;
+    if (summary.thumbnail) {
+      const path2 = join20(dir, summary.thumbnail);
+      const type = /\.png$/i.test(summary.thumbnail) ? "image/png" : "image/jpeg";
+      thumbKey = await api.uploadBugFile(
+        bugId,
+        { name: summary.thumbnail, type, data: await openAsBlob2(path2, { type }) },
+        target2
+      );
+      uploaded.push({ kind: "screenshot", name: summary.thumbnail, key: thumbKey });
+    }
+    if (video) {
+      rt.info(`Uploading ${video.file} (${Math.max(1, Math.round(video.size / 1024))} KB)\u2026`);
+      const path2 = join20(dir, video.file);
+      const videoKey = await api.uploadBugFile(
+        bugId,
+        {
+          name: video.file,
+          type: video.contentType,
+          data: await openAsBlob2(path2, { type: video.contentType })
+        },
+        target2
+      );
+      uploaded.push({ kind: "video", name: video.file, key: videoKey });
+      patch.screenRecording = {
+        url: videoKey,
+        ...thumbKey ? { file: thumbKey } : {},
+        duration: String(Math.max(1, Math.round(summary.durationMs / 1e3))),
+        size: String(video.size),
+        // The web player lines console, network and steps up with the video by these.
+        startTimestamp: String(summary.startedAt),
+        startDateTime: new Date(summary.startedAt).toISOString(),
+        endTimestamp: String(summary.stoppedAt),
+        endDateTime: new Date(summary.stoppedAt).toISOString()
+      };
+    } else if (thumbKey) {
+      patch.screenshot = { file: thumbKey };
+    }
+  } catch (err) {
+    uploadError = err;
+  }
+  const webUrl = bugWebUrl((await rt.settings()).appUrl, bugId);
+  const halfCreated = (what, err) => new CliError(
+    "partial",
+    `Bug ${bugId} was created, but ${what}: ${err instanceof Error ? err.message : String(err)}`,
+    {
+      hint: `Run \`betterbugs record upload ${options.id}\` to finish it (same bug), or see ${webUrl}.`,
+      details: {
+        bugId,
+        session: options.id,
+        localDir: dir,
+        uploaded: uploaded.map(({ kind, name }) => ({ kind, name }))
+      },
+      cause: err
+    }
+  );
+  try {
+    await api.updateBug(ws.id, project.id, bugId, patch, idemKey);
+  } catch (err) {
+    throw halfCreated(
+      uploadError ? "uploading its files failed and it could not be finished" : "finishing it failed",
+      uploadError ?? err
+    );
+  }
+  if (uploadError) throw halfCreated("uploading its files failed (what did upload is attached)", uploadError);
+  return {
+    id: bugId,
+    webUrl,
+    title,
+    projectId: project.id,
+    video: Boolean(video),
+    durationMs: summary.durationMs,
+    ...video ? { width: video.width, height: video.height } : {},
+    evidence: {
+      console: evidence.console?.length ?? 0,
+      network: evidence.network?.length ?? 0,
+      steps: evidence.steps?.length ?? 0
+    },
+    uploaded: uploaded.map(({ kind, name }) => ({ kind, name })),
+    warnings
+  };
+}
+
+// src/commands/record.ts
+var UPLOAD_SCOPES = ["bug.create", "bug.updateById", "bug.updateAttachments"];
+function parseDurationMs(value, flag) {
+  const m = /^(\d+(?:\.\d+)?)\s*(ms|s|m|h)?$/i.exec(value.trim());
+  if (!m) throw usageError(`${flag} "${value}" must be a duration like 90s, 15m or 1h.`);
+  const n = Number(m[1]);
+  const unit = (m[2] ?? "s").toLowerCase();
+  return Math.round(n * (unit === "ms" ? 1 : unit === "s" ? 1e3 : unit === "m" ? 6e4 : 36e5));
+}
+function positiveInt(value, flag, min, max) {
+  if (value === void 0) return void 0;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < min || n > max)
+    throw usageError(`${flag} must be a whole number from ${min} to ${max}.`);
+  return n;
+}
+var stopHint = (id2) => `betterbugs record stop ${id2}`;
+function formatDuration(ms2) {
+  const total = Math.round(ms2 / 1e3);
+  const min = Math.floor(total / 60);
+  const sec = total % 60;
+  if (!min) return `${sec}s`;
+  return sec ? `${min} min ${sec}s` : `${min} min`;
+}
+var errorText = (err) => err instanceof Error ? err.message : String(err);
+function sessionFlags(d) {
+  return [
+    {
+      flags: "--cdp <target>",
+      description: 'Chrome to record: a port (9222), http://127.0.0.1:9222, a ws://\u2026/devtools/browser/\u2026 URL, or "auto"'
+    },
+    {
+      flags: "--launch",
+      description: "Start a fresh Chrome (own profile) with remote debugging and record it"
+    },
+    {
+      flags: "--port <n>",
+      description: "With --launch: the debugging port (default: a free one)",
+      type: "number"
+    },
+    { flags: "--headless", description: "With --launch: run Chrome headless" },
+    { flags: "--url <url>", description: "With --launch: the page to open first" },
+    {
+      flags: "--chrome-path <path>",
+      description: "With --launch: the Chrome/Chromium binary (or BETTERBUGS_CHROME_PATH)"
+    },
+    {
+      flags: "--user-data-dir <dir>",
+      description: "With --launch: a Chrome profile to reuse (keeps logins); default is a throwaway one"
+    },
+    {
+      flags: "--keep-browser",
+      description: "With --launch: leave Chrome open after the recording stops (its profile, kept per port under the config dir, keeps logins)"
+    },
+    { flags: "--allow-remote-cdp", description: "Allow --cdp to point at another machine" },
+    {
+      flags: "--driver <name>",
+      description: "What drives the browser (shown on the bug)",
+      choices: DRIVERS,
+      defaultValue: d.driver
+    },
+    { flags: "--title <text>", description: "Bug title (default: from the page)" },
+    { flags: "--description <text>", description: "Bug description" },
+    { flags: "--priority <level>", description: "Bug priority", choices: PRIORITY_CHOICES },
+    { flags: "--status <status>", description: "Bug status", choices: STATUS_CHOICES },
+    { flags: "--tag <label>", description: "Tag (repeatable, created if missing)", repeatable: true },
+    { flags: "--assignee <email|name|me>", description: "Assignee (repeatable)", repeatable: true },
+    { flags: "--dedupe-key <key>", description: "Re-filing with the same key updates the same bug" },
+    {
+      flags: "--no-video",
+      description: "Screenshot only: no screen recording (no ffmpeg needed); one screenshot of the active tab is taken at stop"
+    },
+    { flags: "--fps <n>", description: "Video frame rate, 1\u201330", defaultValue: "15", type: "number" },
+    {
+      flags: "--max-duration <duration>",
+      description: "Stop automatically after this long (e.g. 10m)",
+      defaultValue: d.maxDuration,
+      type: "duration"
+    }
+  ];
+}
+async function prepareSession(rt, opts, d) {
+  if (Boolean(opts.cdp) === Boolean(opts.launch)) {
+    throw usageError(
+      opts.cdp ? "Use either --cdp or --launch, not both." : "Say which Chrome to record.",
+      "Attach to a running Chrome with --cdp <port|url|auto>, or start one with --launch."
+    );
+  }
+  for (const f of ["port", "headless", "url", "chromePath", "userDataDir", "keepBrowser"]) {
+    if (opts[f] !== void 0 && !opts.launch)
+      throw usageError(`--${f.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)} only applies with --launch.`);
+  }
+  if (opts.cdp) parseCdpInput(String(opts.cdp), { allowRemote: Boolean(opts.allowRemoteCdp) });
+  const fps = positiveInt(String(opts.fps ?? "15"), "--fps", 1, 30);
+  const port = positiveInt(opts.port, "--port", 1024, 65535);
+  const maxDurationMs = parseDurationMs(String(opts.maxDuration ?? d.maxDuration), "--max-duration");
+  if (maxDurationMs < 5e3 || maxDurationMs > 60 * 6e4)
+    throw usageError("--max-duration must be between 5s and 60m.");
+  if (opts.url) {
+    try {
+      new URL(opts.url);
+    } catch {
+      throw usageError(`--url "${opts.url}" is not a URL.`);
+    }
+  }
+  if (opts.launch && port !== void 0) {
+    const running = await cdpPortInUse(port);
+    if (running) {
+      throw usageError(
+        `${running} is already listening on port ${port}.`,
+        `Record it with \`betterbugs record start --cdp ${port}\`, or pick another --port.`
+      );
+    }
+  }
+  if (!await rt.auth()) throw notLoggedIn();
+  const ws = await rt.resolveWorkspace();
+  const project = await rt.resolveProject(ws);
+  const memberCache = {};
+  const assigneeIds = [];
+  for (const who of splitList(opts.assignee ?? []))
+    assigneeIds.push((await findMember2(rt, ws.id, who, memberCache)).id);
+  const video = opts.video !== false;
+  const encoders = video ? await ffmpegEncoders(rt.env) : { installed: false, h264: false, vp8: false };
+  if (video && !encoders.installed)
+    rt.warn(
+      `${ffmpegMissingReason(encoders)}: the bug will get the console, network, steps and a screenshot, but no video.`
+    );
+  const id2 = newSessionId();
+  const dir = sessionDir(id2, rt.env);
+  await mkdir9(dir, { recursive: true, mode: 448 });
+  const options = {
+    id: id2,
+    createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+    driver: opts.driver ?? d.driver,
+    capture: {
+      ...opts.cdp ? { cdp: String(opts.cdp), allowRemoteCdp: Boolean(opts.allowRemoteCdp) } : {},
+      ...opts.launch ? {
+        launch: {
+          port,
+          headless: Boolean(opts.headless),
+          chromePath: opts.chromePath ? resolve11(rt.io.cwd, opts.chromePath) : void 0,
+          userDataDir: opts.userDataDir ? resolve11(rt.io.cwd, opts.userDataDir) : void 0,
+          url: opts.url,
+          keepBrowser: Boolean(opts.keepBrowser)
+        }
+      } : {},
+      fps,
+      maxDurationMs,
+      ...video ? {} : { video: false }
+    },
+    bug: {
+      title: opts.title,
+      description: opts.description,
+      priority: opts.priority,
+      status: opts.status,
+      tags: splitList(opts.tag ?? []),
+      assigneeIds,
+      dedupeKey: opts.dedupeKey,
+      workspaceId: ws.id,
+      workspaceName: ws.name,
+      projectId: project.id,
+      projectName: project.name
+    }
+  };
+  await writeOptions(dir, options);
+  return { id: id2, dir, options, ws, project, video: video && encoders.installed, maxDurationMs };
+}
+var start = defineCommand({
+  path: ["record", "start"],
+  summary: "Start recording a Chrome session (video, console, network, steps) in the background",
+  description: [
+    "Attaches to Chrome as one more DevTools client: the browser keeps being driven by whatever drives it",
+    "(chrome-devtools-mcp, Playwright, Puppeteer or a person). Either attach with --cdp,",
+    "or let BetterBugs start Chrome with --launch. Returns at once; `record stop` files the bug.",
+    "",
+    "chrome-devtools-mcp: betterbugs record start --launch --port 9222 --driver chrome-devtools-mcp",
+    "                with the MCP server started with --browserUrl=http://127.0.0.1:9222",
+    "                (`betterbugs record mcp-config` prints the config)."
+  ].join("\n"),
+  flags: sessionFlags({ driver: "other", maxDuration: "10m" }),
+  scopes: UPLOAD_SCOPES,
+  output: "{ session, status, startedAt, cdpEndpoint, browserUrl, port, launched, driver, maxDurationSec, localDir }",
+  examples: [
+    'betterbugs record start --launch --port 9222 --title "Checkout fails" --json',
+    "betterbugs record start --launch --url https://staging.example.com --driver manual",
+    "betterbugs record start --cdp 9222 --driver chrome-devtools-mcp",
+    "betterbugs record start --launch --url https://staging.example.com --no-video   # screenshot only"
+  ],
+  phase: 4,
+  async run(rt, _args, opts) {
+    const { id: id2, dir, options, ws, project, video, maxDurationMs } = await prepareSession(rt, opts, {
+      driver: "other",
+      maxDuration: "10m"
+    });
+    spawnDaemon(id2, dir, rt.env);
+    rt.info(opts.launch ? "Starting Chrome and the recorder\u2026" : "Attaching the recorder\u2026");
+    let state;
+    try {
+      state = await waitForState(dir, (s) => s.status !== "starting", 45e3);
+    } catch (err) {
+      await requestCancel(dir);
+      throw new CliError("not_ready", "The recorder did not start recording in time; it was told to stop.", {
+        hint: `See ${files.log(dir)} for why; \`betterbugs record cancel ${id2}\` removes the session if it is still listed.`,
+        details: { session: id2, log: files.log(dir) },
+        cause: err
+      });
+    }
+    if (state.status !== "recording") {
+      const err = state.error;
+      if (err) await removeSession(dir).catch(() => void 0);
+      throw new CliError(
+        err?.code && err.code !== "error" && err.code in EXIT ? err.code : "recording_failed",
+        err?.message ?? "The recorder stopped before it started recording.",
+        {
+          hint: err?.hint ?? (err ? "Run `betterbugs doctor` to check Chrome and ffmpeg." : `See ${files.log(dir)} for why; \`betterbugs record cancel ${id2}\` removes the session.`),
+          details: { session: id2, ...err ? {} : { log: files.log(dir) } }
+        }
+      );
+    }
+    const data = {
+      session: id2,
+      status: "recording",
+      startedAt: state.startedAt ? new Date(state.startedAt).toISOString() : void 0,
+      cdpEndpoint: state.cdp?.wsEndpoint,
+      browserUrl: state.cdp?.httpUrl,
+      port: state.cdp?.port,
+      launched: Boolean(state.launched),
+      driver: options.driver,
+      workspace: ws.name ?? ws.id,
+      project: project.name ?? project.id,
+      maxDurationSec: Math.round(maxDurationMs / 1e3),
+      video,
+      localDir: dir
+    };
+    return {
+      data,
+      human: () => [
+        `${rt.colors.red("\u25CF")} Recording ${rt.colors.bold(id2)}${data.launched ? " (Chrome launched)" : ""}`,
+        `  browser   ${data.browserUrl}  (${data.cdpEndpoint})`,
+        `  files to  ${data.project} \xB7 ${data.workspace}`,
+        `  stops     automatically after ${formatDuration(maxDurationMs)}`,
+        "",
+        `Drive the browser, then: ${rt.colors.bold(stopHint(id2))}`
+      ].join("\n")
+    };
+  }
+});
+function rejectForeground(s) {
+  if (s.state?.foreground && isLive(s.state)) {
+    throw usageError(
+      `Recording ${s.id} belongs to a running \`betterbugs record run\`; it stops and files the bug when its command exits.`,
+      "Press Ctrl-C in that terminal to end the command early (twice to discard the recording)."
+    );
+  }
+}
+async function stopDaemon(rt, s) {
+  rejectForeground(s);
+  let state = s.state;
+  let status3 = s.status;
+  if (status3 === "starting") {
+    rt.info("Waiting for the recorder to start\u2026");
+    state = await waitForState(s.dir, (x) => x.status !== "starting", 6e4);
+    status3 = state.status;
+  }
+  if (status3 === "recording") {
+    rt.info("Stopping the recorder and saving the video\u2026");
+    try {
+      await controlRequest(state, "/stop", "POST");
+    } catch (err) {
+      throw new CliError(
+        "recording_failed",
+        `Could not reach the recorder for ${s.id}: ${err instanceof Error ? err.message : String(err)}`,
+        {
+          hint: `See ${files.log(s.dir)}; \`betterbugs record cancel ${s.id}\` cleans it up.`
+        }
+      );
+    }
+  }
+  const done = await waitForState(
+    s.dir,
+    (x) => !["starting", "recording", "stopping"].includes(x.status),
+    20 * 6e4,
+    { orGone: true }
+  );
+  if (!done || done.status === "cancelled")
+    throw new CliError("not_found", `Recording ${s.id} was cancelled.`);
+  return done;
+}
+function failedError(s, state) {
+  return new CliError(
+    "recording_failed",
+    state?.error?.message ?? `Recording ${s.id} failed (the recorder stopped unexpectedly).`,
+    {
+      hint: state?.error?.hint ?? `See ${files.log(s.dir)}; \`betterbugs record cancel ${s.id}\` removes it.`,
+      details: { session: s.id, localDir: s.dir }
+    }
+  );
+}
+async function uploadSession(rt, s, state, opts) {
+  if (!state.result) throw failedError(s, state);
+  const options = await readOptions(s.dir);
+  let marks;
+  if (opts.marks) {
+    try {
+      marks = await readMarks(resolve11(rt.io.cwd, opts.marks));
+    } catch (err) {
+      const missing = err.code === "ENOENT";
+      throw new CliError(
+        "usage",
+        missing ? `--marks file ${opts.marks} does not exist.` : err.message,
+        {
+          hint: `Nothing was uploaded; the recording is saved. Fix the file, then: betterbugs record upload ${s.id} --marks <file> (or leave out --marks).`,
+          details: { session: s.id, localDir: s.dir }
+        }
+      );
+    }
+  }
+  const filed = await fileRecording(rt, s.dir, options, state.result, { title: opts.title, marks });
+  for (const w of filed.warnings) rt.warn(w);
+  if (!opts.keepLocal) await removeSession(s.dir).catch(() => void 0);
+  else {
+    await writeState(s.dir, {
+      ...state,
+      uploaded: { bugId: filed.id, webUrl: filed.webUrl, at: (/* @__PURE__ */ new Date()).toISOString() }
+    }).catch((err) => rt.warn(`Could not mark ${s.id} as uploaded: ${errorText(err)}`));
+  }
+  const data = {
+    ...filed,
+    session: s.id,
+    autoStopped: Boolean(state.autoStopped),
+    localDir: opts.keepLocal ? s.dir : void 0
+  };
+  return {
+    data,
+    human: () => [
+      `Filed bug ${filed.id}: ${filed.title}`,
+      `  ${filed.webUrl}`,
+      `  ${filed.video ? `${Math.round(filed.durationMs / 1e3)}s video` : "screenshot (no video)"} \xB7 ${plural2(filed.evidence.console, "console entry", "console entries")} \xB7 ${plural2(filed.evidence.network, "request")} \xB7 ${plural2(filed.evidence.steps, "step")}`
+    ].join("\n")
+  };
+}
+var stop = defineCommand({
+  path: ["record", "stop"],
+  summary: "Stop a recording and file it as a bug",
+  args: [{ name: "session", description: "Session id (default: the only running one)" }],
+  flags: [
+    {
+      flags: "--marks <file>",
+      description: 'JSON Lines of {"at": <epoch ms>, "label": "\u2026"} to add to the timeline'
+    },
+    { flags: "--title <text>", description: "Override the bug title given at start" },
+    {
+      flags: "--no-upload",
+      description: "Only stop and keep the recording on disk (`record upload` files it later)"
+    },
+    { flags: "--keep-local", description: "Keep the local files after uploading" }
+  ],
+  scopes: UPLOAD_SCOPES,
+  output: "{ id, webUrl, title, session, video, durationMs, width, height, evidence{console,network,steps}, uploaded[] }",
+  examples: ["betterbugs record stop", "betterbugs record stop rec-m3k2x9a1b2c3 --json"],
+  phase: 4,
+  async run(rt, args, opts) {
+    const s = await pickSession(rt.env, args[0], args[0] ? "any" : "stop");
+    if (s.status === "cancelled") throw new CliError("not_found", `Recording ${s.id} was cancelled.`);
+    if (s.status === "failed") throw failedError(s, s.state);
+    const state = await stopDaemon(rt, s);
+    if (state.status === "failed") throw failedError(s, state);
+    if (state.status === "browser_lost") {
+      throw new CliError(
+        "browser_lost",
+        `Chrome closed or crashed during recording ${s.id}; nothing was uploaded.`,
+        {
+          hint: `What was captured is saved: \`betterbugs record upload ${s.id}\` files it anyway, \`betterbugs record cancel ${s.id}\` discards it.`,
+          details: { session: s.id, localDir: s.dir, counts: state.result?.counts }
+        }
+      );
+    }
+    if (opts.upload === false) {
+      return {
+        data: { session: s.id, status: state.status, localDir: s.dir, result: state.result },
+        human: `Stopped ${s.id}; saved in ${s.dir}.
+File it with: betterbugs record upload ${s.id}`
+      };
+    }
+    return uploadSession(rt, s, state, opts);
+  }
+});
+var upload = defineCommand({
+  path: ["record", "upload"],
+  summary: "File a stopped recording that was not uploaded (--no-upload, a lost browser, or a failed upload)",
+  args: [{ name: "session", description: "Session id (default: the only stopped one)" }],
+  flags: [
+    {
+      flags: "--marks <file>",
+      description: 'JSON Lines of {"at": <epoch ms>, "label": "\u2026"} to add to the timeline'
+    },
+    { flags: "--title <text>", description: "Override the bug title" },
+    { flags: "--keep-local", description: "Keep the local files after uploading" }
+  ],
+  scopes: UPLOAD_SCOPES,
+  output: "{ id, webUrl, title, session, video, durationMs, evidence{\u2026}, uploaded[] }",
+  phase: 4,
+  async run(rt, args, opts) {
+    const s = await pickSession(rt.env, args[0], "finished");
+    const state = s.state;
+    if (!state || !["stopped", "browser_lost"].includes(s.status)) {
+      throw usageError(
+        `Recording ${s.id} is ${s.status}; only stopped recordings can be uploaded.`,
+        s.status === "recording" ? `Run \`${stopHint(s.id)}\`.` : void 0
+      );
+    }
+    return uploadSession(rt, s, state, opts);
+  }
+});
+var status2 = defineCommand({
+  path: ["record", "status"],
+  summary: "Show a recording session (live counts while it records)",
+  args: [{ name: "session", description: "Session id (default: the only running one)" }],
+  readOnly: true,
+  output: "{ session, status, driver, startedAt, elapsedSec, cdpEndpoint, browserUrl, live{frames,console,network,steps,pages,activeUrl}, result, error }",
+  phase: 4,
+  async run(rt, args) {
+    const s = await pickSession(rt.env, args[0], args[0] ? "any" : "live");
+    const state = s.state;
+    let live;
+    if (state && s.status === "recording")
+      live = await controlRequest(state, "/status", "GET").catch(() => void 0);
+    const pub = publicState(state);
+    const data = {
+      session: s.id,
+      status: s.status,
+      driver: s.options?.driver,
+      title: s.options?.bug.title,
+      startedAt: state?.startedAt ? new Date(state.startedAt).toISOString() : void 0,
+      elapsedSec: state?.startedAt ? Math.round(((state.stoppedAt ?? Date.now()) - state.startedAt) / 1e3) : void 0,
+      cdpEndpoint: pub?.cdp?.wsEndpoint,
+      browserUrl: pub?.cdp?.httpUrl,
+      launched: pub?.launched,
+      live,
+      result: pub?.result,
+      error: pub?.error,
+      localDir: s.dir
+    };
+    return {
+      data,
+      human: () => [
+        `${data.session}  ${data.status}${data.driver ? `  (${data.driver})` : ""}`,
+        data.browserUrl ? `  browser  ${data.browserUrl}` : "",
+        data.elapsedSec !== void 0 ? `  elapsed  ${data.elapsedSec}s` : "",
+        live ? `  so far   ${live.frames} frames \xB7 ${live.console} console \xB7 ${live.network} network \xB7 ${live.steps} steps${live.activeUrl ? ` \xB7 ${live.activeUrl}` : ""}` : "",
+        data.error ? `  error    ${data.error.message}` : ""
+      ].filter(Boolean).join("\n")
+    };
+  }
+});
+var list4 = defineCommand({
+  path: ["record", "list"],
+  summary: "List recording sessions on this machine",
+  readOnly: true,
+  output: "[{ session, status, uploaded?{bugId,webUrl}, driver, title, createdAt }]",
+  phase: 4,
+  async run(rt) {
+    const sessions = await listSessions2(rt.env);
+    const data = sessions.map((s) => ({
+      session: s.id,
+      status: s.status,
+      uploaded: s.state?.uploaded ? { bugId: s.state.uploaded.bugId, webUrl: s.state.uploaded.webUrl } : void 0,
+      driver: s.options?.driver,
+      title: s.options?.bug.title ?? null,
+      createdAt: s.options?.createdAt
+    }));
+    return {
+      data,
+      human: () => data.length ? table(
+        ["SESSION", "STATUS", "DRIVER", "STARTED", "TITLE"],
+        data.map((d) => [
+          d.session,
+          d.uploaded ? `${d.status} (uploaded)` : d.status,
+          d.driver ?? "",
+          d.createdAt ? relativeTime(d.createdAt) : "",
+          d.title ?? ""
+        ])
+      ) : "No recording sessions."
+    };
+  }
+});
+var cancel = defineCommand({
+  path: ["record", "cancel"],
+  summary: "Stop a recording without uploading, and delete its local files",
+  args: [{ name: "session", description: "Session id (default: the only running one)" }],
+  output: "{ session, cancelled }",
+  phase: 4,
+  async run(rt, args) {
+    const s = await pickSession(rt.env, args[0], args[0] ? "any" : "live");
+    rejectForeground(s);
+    if (s.state && isLive(s.state)) {
+      const saving = s.status === "stopping";
+      if (saving)
+        rt.info("The recorder is saving the recording; waiting for it to finish before deleting it\u2026");
+      await requestCancel(s.dir);
+      const ended = await waitForState(
+        s.dir,
+        (x) => !["starting", "recording", "stopping"].includes(x.status),
+        saving ? 20 * 6e4 : 6e4,
+        { orGone: true }
+      ).then(
+        () => true,
+        () => false
+      );
+      if (!ended && saving) {
+        throw new CliError("not_ready", `Recording ${s.id} is still being saved; nothing was deleted.`, {
+          hint: `See ${files.log(s.dir)}; run \`betterbugs record cancel ${s.id}\` again once it has stopped.`,
+          details: { session: s.id, localDir: s.dir }
+        });
+      }
+    }
+    const fresh = await readState(s.dir);
+    if (fresh?.launched && !fresh.launched.keepBrowser && fresh.cdp?.wsEndpoint && ["starting", "recording", "stopping"].includes(fresh.status) && !isAlive(fresh.pid)) {
+      try {
+        const conn = await CdpConnection.connect(fresh.cdp.wsEndpoint, 2e3);
+        await conn.send("Browser.close", {}, void 0, 3e3).catch(() => void 0);
+        conn.close();
+      } catch {
+      }
+    }
+    await new Promise((r) => setTimeout(r, 300));
+    await removeSession(s.dir);
+    return { data: { session: s.id, cancelled: true }, human: `Cancelled ${s.id}; nothing was uploaded.` };
+  }
+});
+var FORWARDED = ["SIGTERM", "SIGHUP"];
+var PLAYWRIGHT_SNIPPET = "chromium.connectOverCDP(process.env.BETTERBUGS_CDP_URL)";
+var run = defineCommand({
+  path: ["record", "run"],
+  summary: "Record Chrome while a command (Playwright/Puppeteer script, e2e suite) drives it, then file the bug",
+  description: [
+    "Starts recording, runs the command after `--`, and when it exits stops and files the bug.",
+    "The command gets the browser in its environment:",
+    "  BETTERBUGS_CDP_URL   http://127.0.0.1:<port>  (Playwright connectOverCDP, Puppeteer browserURL)",
+    "  BETTERBUGS_CDP_WS    ws://\u2026/devtools/browser/\u2026  (Puppeteer browserWSEndpoint)",
+    "  BETTERBUGS_CDP_PORT  the port;  BETTERBUGS_RECORDING_SESSION  the session id",
+    `Playwright: const browser = await ${PLAYWRIGHT_SNIPPET};`,
+    "            const page = await (browser.contexts()[0] ?? await browser.newContext()).newPage();",
+    "            \u2026 and end with await browser.close() (it only disconnects; without it the command never exits).",
+    "Playwright Test: override the worker-scoped `browser` fixture with connectOverCDP and run --workers=1",
+    "            (the video follows one page at a time).",
+    "Exit code: 0, or 14 when the command failed (the bug is still filed; data.command.exitCode has its code).",
+    "Ctrl-C ends the command and still files the bug; a second Ctrl-C discards the recording."
+  ].join("\n"),
+  args: [{ name: "command", description: "The command to run, after --", required: true, variadic: true }],
+  flags: [
+    ...sessionFlags({ driver: "playwright", maxDuration: "30m" }),
+    {
+      flags: "--only-on-failure",
+      description: "File the bug only if the command fails; discard the recording when it passes"
+    },
+    {
+      flags: "--marks <file>",
+      description: 'JSON Lines of {"at": <epoch ms>, "label": "\u2026"} (the script may write it) for the timeline'
+    },
+    {
+      flags: "--no-upload",
+      description: "Keep the recording on disk instead (`record upload` files it later)"
+    },
+    { flags: "--keep-local", description: "Keep the local files after uploading" }
+  ],
+  scopes: UPLOAD_SCOPES,
+  output: "{ id, webUrl, title, session, video, durationMs, evidence{console,network,steps}, uploaded[], command{argv,exitCode} }",
+  examples: [
+    'betterbugs record run --launch --headless --title "Checkout e2e" -- node e2e/checkout.mjs',
+    "betterbugs record run --launch --headless --only-on-failure -- npx playwright test --workers=1",
+    "betterbugs record run --cdp 9222 -- node scripts/repro.mjs"
+  ],
+  phase: 4,
+  async run(rt, args, opts) {
+    if (!args.length)
+      throw usageError("Give the command to run after --.", "betterbugs record run --launch -- node e2e.mjs");
+    const { id: id2, dir, options } = await prepareSession(rt, opts, { driver: "playwright", maxDuration: "30m" });
+    const logLines = [];
+    const log = (message) => {
+      logLines.push(`[${(/* @__PURE__ */ new Date()).toISOString()}] ${message}`);
+      rt.logger.debug(`record: ${message}`);
+    };
+    let state = { id: id2, status: "starting", pid: process.pid, updatedAt: "", foreground: true };
+    await writeState(dir, state);
+    const capture = new CaptureSession(options, dir, rt.env, log);
+    let opened;
+    rt.info(options.capture.launch ? "Starting Chrome and the recorder\u2026" : "Attaching the recorder\u2026");
+    try {
+      opened = await capture.open();
+    } catch (err) {
+      await removeSession(dir).catch(() => void 0);
+      throw err;
+    }
+    const { target: target2, recorder } = opened;
+    let browserLost = false;
+    recorder.onBrowserLost(() => browserLost = true);
+    state = {
+      ...state,
+      status: "recording",
+      startedAt: recorder.startedAt,
+      cdp: target2,
+      ...capture.launchedInfo ? { launched: capture.launchedInfo } : {}
+    };
+    await writeState(dir, state);
+    rt.info(`${rt.errColors.red("\u25CF")} Recording ${id2}; running: ${args.join(" ")}`);
+    let finishing;
+    const timer = setTimeout(() => {
+      rt.warn(`--max-duration reached: recording stopped; waiting for the command to exit.`);
+      state = { ...state, status: "stopping", autoStopped: true };
+      writeState(dir, state).catch((err) => log(`could not write the session state: ${errorText(err)}`));
+      finishing = capture.finish({ keepBrowser: true });
+      finishing.catch((err) => log(`saving at --max-duration failed: ${errorText(err)}`));
+    }, options.capture.maxDurationMs);
+    let child;
+    let interrupts = 0;
+    const onSignal = (sig) => {
+      interrupts++;
+      if (FORWARDED.includes(sig) && child && child.exitCode === null && child.signalCode === null) {
+        try {
+          child.kill(sig);
+        } catch {
+        }
+      }
+      if (interrupts === 1)
+        rt.info(
+          `${sig === "SIGINT" ? "Waiting" : `${sig}: stopping the command; waiting`} for it to exit\u2026 (Ctrl-C again to discard the recording)`
+        );
+    };
+    const signals = ["SIGINT", "SIGTERM", "SIGBREAK", "SIGHUP"];
+    for (const sig of signals) process.on(sig, onSignal);
+    const childEnv = {
+      ...rt.env,
+      BETTERBUGS_CDP_URL: target2.httpUrl,
+      BETTERBUGS_CDP_WS: target2.wsEndpoint,
+      BETTERBUGS_CDP_PORT: String(target2.port),
+      BETTERBUGS_RECORDING_SESSION: id2
+    };
+    const exit = await new Promise(
+      (resolveExit) => {
+        try {
+          child = spawnUserCommand(args, {
+            env: childEnv,
+            cwd: rt.io.cwd,
+            stdio: rt.jsonMode ? ["inherit", "pipe", "inherit"] : "inherit"
+          });
+        } catch (err) {
+          resolveExit({ code: null, signal: null, error: err });
+          return;
+        }
+        if (rt.jsonMode && child.stdout) {
+          child.stdout.setEncoding("utf8");
+          child.stdout.on("data", (d) => rt.io.stderr(d));
+        }
+        child.once("error", (error62) => resolveExit({ code: null, signal: null, error: error62 }));
+        child.once("exit", (code, signal) => resolveExit({ code, signal }));
+      }
+    );
+    clearTimeout(timer);
+    for (const sig of signals) process.off(sig, onSignal);
+    if (finishing) {
+      await finishing.catch(() => void 0);
+      await capture.close().catch(() => void 0);
+    }
+    if (exit.error || interrupts >= 2) {
+      await (finishing ?? capture.abort()).catch(() => void 0);
+      await removeSession(dir).catch(() => void 0);
+      if (exit.error) {
+        const missing = exit.error.code === "ENOENT";
+        throw new CliError(missing ? "usage" : "error", `Could not run "${args[0]}": ${exit.error.message}`, {
+          hint: missing ? "Check the command name and that it is on PATH." : void 0
+        });
+      }
+      return {
+        data: { session: id2, discarded: true, command: { argv: args, exitCode: exit.code } },
+        human: `Recording ${id2} discarded.`,
+        exitCode: 130
+      };
+    }
+    const exitCode = exit.code ?? (exit.signal === "SIGINT" ? 130 : exit.signal === "SIGTERM" ? 143 : 1);
+    const command = { argv: args, exitCode, ...exit.signal ? { signal: exit.signal } : {} };
+    state = { ...state, status: "stopping" };
+    await writeState(dir, state);
+    rt.info(`Command exited with ${exitCode}; saving the recording\u2026`);
+    let finished;
+    try {
+      finished = await (finishing ?? capture.finish());
+    } catch (err) {
+      await capture.close().catch(() => void 0);
+      const message = `Saving the recording failed: ${errorText(err)}`;
+      log(message);
+      state = { ...state, status: "failed", error: { code: "recording_failed", message } };
+      await writeState(dir, state).catch(() => void 0);
+      await writeFile5(files.log(dir), `${logLines.join("\n")}
+`).catch(() => void 0);
+      throw new CliError("recording_failed", `${message} (the command exited with ${exitCode}).`, {
+        hint: `Nothing was uploaded. See ${files.log(dir)}; \`betterbugs record cancel ${id2}\` removes the session.`,
+        details: { session: id2, localDir: dir, command },
+        cause: err
+      });
+    }
+    const { result, summary } = finished;
+    state = {
+      ...state,
+      status: "stopped",
+      stoppedAt: result.stoppedAt,
+      autoStopped: Boolean(finishing),
+      result: summary
+    };
+    await writeState(dir, state);
+    await writeFile5(files.log(dir), `${logLines.join("\n")}
+`).catch(() => void 0);
+    if (browserLost) rt.warn("The browser closed before the command finished; the recording ends there.");
+    if (!summary.counts.steps && !summary.counts.network) {
+      rt.warn(
+        `The recorded browser saw no activity. Does the command use it? e.g. ${PLAYWRIGHT_SNIPPET} (not chromium.launch()).`
+      );
+    }
+    if (opts.onlyOnFailure && exitCode === 0) {
+      await removeSession(dir).catch(() => void 0);
+      return {
+        data: { session: id2, uploaded: false, command },
+        human: "The command passed, so the recording was discarded (--only-on-failure)."
+      };
+    }
+    const failedExit = exitCode === 0 ? void 0 : EXIT.command_failed;
+    if (opts.upload === false) {
+      return {
+        data: { session: id2, status: "stopped", localDir: dir, result: summary, command },
+        human: `Saved ${id2} in ${dir} (command exited with ${exitCode}).
+File it with: betterbugs record upload ${id2}`,
+        exitCode: failedExit
+      };
+    }
+    const listing = { id: id2, dir, state, options, status: "stopped" };
+    let filed;
+    try {
+      filed = await uploadSession(rt, listing, state, opts);
+    } catch (err) {
+      if (!(err instanceof CliError) || exitCode === 0) throw err;
+      throw new CliError(err.code, `${err.message} The command exited with ${exitCode}.`, {
+        hint: err.hint,
+        requestId: err.requestId,
+        status: err.status,
+        details: {
+          ...err.details && typeof err.details === "object" ? err.details : {},
+          command
+        },
+        cause: err
+      });
+    }
+    const human = filed.human;
+    return {
+      ...filed,
+      data: { ...filed.data, command },
+      human: () => `${typeof human === "function" ? human(filed.data) : human ?? ""}
+  command exited with ${exitCode}`,
+      exitCode: failedExit
+    };
+  }
+});
+var mcpConfig = defineCommand({
+  path: ["record", "mcp-config"],
+  summary: "Print the chrome-devtools-mcp config that lets BetterBugs record what the MCP tools do",
+  description: [
+    "chrome-devtools-mcp connects to Chrome on its first tool call and reconnects when Chrome restarts,",
+    "so the MCP server and the recorder only need to agree on one debugging port.",
+    "  --launched-by betterbugs (default): `record start --launch --port N` starts Chrome; the MCP server",
+    "      connects with --browserUrl. Start the recording before the agent\u2019s first MCP call.",
+    "  --launched-by mcp: the MCP server starts Chrome with --remote-debugging-port=N; record it with",
+    "      `record start --cdp N` after its first MCP call.",
+    "Only prints: add the snippet to .mcp.json (or your MCP client) yourself, or run the `claude mcp add` line."
+  ].join("\n"),
+  flags: [
+    {
+      flags: "--port <n>",
+      description: "Debugging port both sides use",
+      defaultValue: "9222",
+      type: "number"
+    },
+    {
+      flags: "--launched-by <who>",
+      description: "Who starts Chrome",
+      choices: MCP_LAUNCHERS,
+      defaultValue: "betterbugs"
+    },
+    { flags: "--name <name>", description: "MCP server name", defaultValue: "chrome-devtools" },
+    { flags: "--headless", description: "Headless Chrome" }
+  ],
+  readOnly: true,
+  output: "{ launchedBy, port, name, mcpServers, claudeCommand, steps[] }",
+  examples: [
+    "betterbugs record mcp-config",
+    "betterbugs record mcp-config --launched-by mcp --port 9333 --json"
+  ],
+  phase: 4,
+  async run(rt, _args, opts) {
+    const port = positiveInt(String(opts.port ?? "9222"), "--port", 1024, 65535);
+    const launcher = opts.launchedBy ?? "betterbugs";
+    const name = String(opts.name ?? "chrome-devtools");
+    if (!/^[\w.-]{1,64}$/.test(name))
+      throw usageError('--name may only use letters, digits, ".", "_" and "-".');
+    const args = mcpServerArgs(launcher, port, { headless: Boolean(opts.headless) });
+    const config2 = mcpServersConfig(name, args);
+    const data = {
+      launchedBy: launcher,
+      port,
+      name,
+      mcpServers: config2.mcpServers,
+      claudeCommand: claudeMcpAddCommand(name, args),
+      steps: mcpRecordingSteps(launcher, port, { headless: Boolean(opts.headless) })
+    };
+    return {
+      data,
+      human: () => [
+        rt.colors.bold("MCP config (.mcp.json, Cursor, Claude Desktop\u2026):"),
+        JSON.stringify(config2, null, 2),
+        "",
+        rt.colors.bold("Or, in Claude Code:"),
+        `  ${data.claudeCommand}`,
+        "",
+        rt.colors.bold("Then, for each recorded session:"),
+        ...data.steps.map((s, i) => `  ${i + 1}. ${s}`)
+      ].join("\n")
+    };
+  }
+});
+var daemon = defineCommand({
+  path: ["__record-daemon"],
+  summary: "Internal: the background recorder process",
+  args: [{ name: "session", description: "Session id", required: true }],
+  hidden: true,
+  phase: 4,
+  async run(rt, args) {
+    await runDaemon(args[0], rt.env);
+    return { data: null, emit: false };
+  }
+});
+var recordCommands = [start, run, stop, status2, list4, cancel, upload, mcpConfig, daemon];
+
 // src/cli/registry.ts
 function buildAgentContext(commands) {
   return {
@@ -42534,6 +45557,7 @@ var COMMANDS = [
   ...webhookCommands,
   ...oauthAppCommands,
   ...billingCommands,
+  ...recordCommands,
   ...doctorCommands,
   agentContext,
   ...skillsCommands,
@@ -42591,7 +45615,8 @@ var GROUP_DESCRIPTIONS = {
   send: "Email the recording-link setup guide",
   exclude: "Keep a workspace-level integration away from a project",
   test: "Check a CloudWatch connection or a webhook endpoint",
-  check: "Git hook checks: bug references in commit messages, staged bug evidence"
+  check: "Git hook checks: bug references in commit messages, staged bug evidence",
+  record: "Record a Chrome session (video, console, network, steps) and file it as a bug"
 };
 function argSyntax(a) {
   const name = `${a.name}${a.variadic ? "..." : ""}`;
@@ -42713,7 +45738,7 @@ function wantsJson(argv, io, specs) {
   if (io.env.BETTERBUGS_OUTPUT === "human" || io.stdoutIsTTY) return false;
   return Boolean(specFor(argv, specs)?.readOnly);
 }
-async function run(argv, io = processIO(), specs = COMMANDS) {
+async function run2(argv, io = processIO(), specs = COMMANDS) {
   runtimeRef.current = void 0;
   if (argv[0] === "__complete") {
     try {
@@ -42789,7 +45814,7 @@ function emitJsonData(io, data) {
 }
 
 // src/index.ts
-run(process.argv.slice(2)).then(
+run2(process.argv.slice(2)).then(
   (code) => {
     process.exitCode = code;
   },

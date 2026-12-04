@@ -30,6 +30,9 @@ npm install -g @betterbugs/cli
 brew install betterbugs/tap/betterbugs
 ```
 
+Add `--with-ffmpeg` if you want `get frames`. On Intel Macs, Homebrew often has no prebuilt packages and compiles
+Node.js and its dependencies from source, which can take a long time; npm is the quicker route there.
+
 **Run without installing:**
 
 ```bash

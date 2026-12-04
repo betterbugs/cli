@@ -15,7 +15,8 @@ class Betterbugs < Formula
   license "MIT"
 
   depends_on "node"
-  depends_on "ffmpeg" => :recommended
+  # Only `betterbugs get frames` needs it: `brew install betterbugs/tap/betterbugs --with-ffmpeg`.
+  depends_on "ffmpeg" => :optional
 
   def install
     system "npm", "install", *std_npm_args
